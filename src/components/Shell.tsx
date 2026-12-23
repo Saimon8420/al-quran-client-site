@@ -25,7 +25,10 @@ export function Shell() {
     document.documentElement.classList.toggle('dark', theme === 'dark')
     document.documentElement.style.setProperty('--ar-size', `${size}px`)
   }, [theme, size])
-  useEffect(() => window.scrollTo(0, 0), [pathname])
+  // braces matter: newer Chrome returns a Promise from scrollTo, and React would treat it as a cleanup function and crash
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
   const readTo = last ? `/surah/${last.s}#${last.a}` : '/surah/1'
   const on = (n: (typeof NAV)[number]) => (n.match ? n.match.test(pathname) : n.end ? pathname === n.to : pathname.startsWith(n.to))
 
