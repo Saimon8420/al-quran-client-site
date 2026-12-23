@@ -1,0 +1,106 @@
+/* ===== card engine: any template × any size × any text, always fits ===== */
+.cd{width:var(--w);height:calc(var(--w) * var(--r,1));position:relative;overflow:hidden;border-radius:6px;font-size:calc(var(--w)/20)}
+.cd .pn{position:absolute;inset:16%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.35em;z-index:3}
+.cd .a{font-family:'Amiri Quran',Amiri,serif;font-size:2.2em;line-height:2.15;direction:rtl;text-wrap:balance}
+.cd .a .e{font-size:.62em;white-space:nowrap}
+.cd .t{font-family:'Noto Serif Bengali',serif;font-size:.85em;line-height:1.6}
+.cd .te{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.9em;line-height:1.4}
+.cd .r{font:800 .55em Manrope;letter-spacing:.16em;text-transform:uppercase}
+.cd .ded{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.7em;opacity:.85}
+.cd .lay{position:absolute;inset:0;width:100%;height:100%}
+.cd.r-st .pn{inset:20% 12%}.cd.r-wide .pn{inset:13% 20%}
+/* craft family */
+.cd.kantha{background:#f4efe4 var(--cotton)}.cd.kantha .a{color:#1d1a16}.cd.kantha .t{color:var(--indigo)}.cd.kantha .te{color:#3b3328}.cd.kantha .r{color:var(--red)}
+.cd.zel{background:var(--zellige);background-size:calc(var(--w)/5.5) calc(var(--w)/5.5)}
+.cd.zel .win{position:absolute;inset:11%;background:#fbf8f1 var(--grain);border-radius:50% 50% .3em .3em/24% 24% .3em .3em;box-shadow:0 0 0 .28em var(--teal),0 0 0 .46em #fbf8f1,0 0 0 .56em var(--terra)}
+.cd.zel .pn{inset:22% 19% 15%}.cd.zel .a,.cd.zel .t,.cd.zel .te{color:#123c4a}.cd.zel .r{color:var(--terra)}
+.cd.ink{background:#f7f2e7 var(--grain)}.cd.ink .pn{inset:12% 12% 24%}.cd.ink .a{font-size:2.8em}.cd.ink .r{color:var(--red)}.cd.ink .te{color:#3b3328}
+.cd.ink .brush{position:absolute;left:12%;right:12%;bottom:18%;height:.5em;background:var(--brush);background-size:100% 100%;opacity:.85}
+.cd.ink .s{position:absolute;right:12%;bottom:6%;width:2.3em;height:2.3em;font-size:1em}
+.cd.indigo{background:radial-gradient(90% 80% at 50% 30%,#2a4aa6,#1f3a8a 55%,#14275f);color:#f3ecdf}
+.cd.indigo::before{content:'';position:absolute;inset:0;background:var(--cotton);opacity:.5;mix-blend-mode:overlay}
+.cd.indigo .a{color:#fff}.cd.indigo .t,.cd.indigo .te{color:#e8e1cf}.cd.indigo .r{color:#f3cf7a}
+.cd.terra{background:linear-gradient(170deg,#d27b4a,#b7562e);color:#fff6ea}
+.cd.terra::before{content:'';position:absolute;inset:0;background:var(--zellige-dark);background-size:calc(var(--w)/4) calc(var(--w)/4);opacity:.18}
+.cd.terra .win{position:absolute;inset:9%;border-radius:.4em;box-shadow:inset 0 0 0 .1em #fff6ea99}.cd.terra .r{color:#fff2c9}
+.cd.loom{background:#f1e9d8 var(--cotton)}
+.cd.loom::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 .9em,#b3261e22 .9em 1em),repeating-linear-gradient(90deg,transparent 0 .9em,#1f3a8a1a .9em 1em)}
+.cd.loom .a{color:var(--ink)}.cd.loom .t{color:var(--red)}.cd.loom .te{color:#3b3328}.cd.loom .r{color:var(--indigo)}
+
+/* paper-cut family (layered vector, as in common Ramadan/Qadr greeting art) */
+.cd.pcm{background:linear-gradient(180deg,#fdf3e1 0%,#f6dcb8 100%)}
+.cd.pcm .pn{inset:9% 12% 47%}.cd.pcm.r-st .pn{inset:12% 12% 45%}.cd.pcm.r-wide .pn{inset:8% 22% 50%}
+.cd.pcm .a{color:#123f36}.cd.pcm .t{color:#1d5c4f}.cd.pcm .te{color:#2e4a40}.cd.pcm .r{color:#b0761f}
+.cd.pcq{background:linear-gradient(180deg,#0b1636 0%,#1b2c5e 60%,#2a3f78 100%);color:#fff}
+.cd.pcq .pn{inset:32% 13% 14%}.cd.pcq.r-st .pn{inset:30% 12% 12%}.cd.pcq.r-wide .pn{inset:20% 24% 10%}
+.cd.pcq .a{text-shadow:0 0 .5em #f3cf7a55}.cd.pcq .t,.cd.pcq .te{color:#e6e9f6}.cd.pcq .r{color:#f3cf7a}
+.cd.door{background:#f6ead2}
+.cd.door .pn{inset:27% 26% 17%}.cd.door.r-st .pn{inset:26% 24% 14%}.cd.door.r-wide .pn{inset:24% 36% 12%}
+.cd.door .a,.cd.door .te{color:#1f2a24}.cd.door .t{color:#0e5a47}.cd.door .r{color:#a8741a}
+.cd.pastel{background:linear-gradient(180deg,#fbe3e4 0%,#f4e9dc 45%,#dcefe4 100%)}
+.cd.pastel .pn{inset:9% 12% 46%}.cd.pastel.r-st .pn{inset:12% 12% 44%}.cd.pastel.r-wide .pn{inset:8% 22% 50%}
+.cd.pastel .a{color:#4a2b3c}.cd.pastel .t{color:#7a3e57}.cd.pastel .te{color:#4a2b3c}.cd.pastel .r{color:#3f7a5d}
+
+/* researched classics: mihrab lamp, Iznik, botanical, prayer rug, khatam star */
+.cd.lamp{background:#0f3d5c}
+.cd.lamp .pn{inset:52% 22% 9%}.cd.lamp.r-st .pn{inset:50% 20% 8%}.cd.lamp.r-wide .pn{inset:14% 34% 10% 38%}
+.cd.lamp .a,.cd.lamp .te{color:#1d2a3a}.cd.lamp .t{color:#0f3d5c}.cd.lamp .r{color:#b0761f}
+.cd.iznik{background:#fbfaf6}
+.cd.iznik .pn{inset:20% 18%}.cd.iznik .a,.cd.iznik .te{color:#17305e}.cd.iznik .t{color:#1f4f99}.cd.iznik .r{color:#c0392b}
+.cd.bloom{background:#f7f1e8}
+.cd.bloom .pn{inset:20% 17%}.cd.bloom .a{color:#2b2420}.cd.bloom .t{color:#6b3a4a}.cd.bloom .te{color:#4a3a35}.cd.bloom .r{color:#7b8f5a}
+.cd.rug{background:#7a1f22}
+.cd.rug .pn{inset:30% 25% 18%}.cd.rug.r-wide .pn{inset:24% 30% 14%}.cd.rug .a,.cd.rug .te{color:#2a1a10}.cd.rug .t{color:#7a1f22}.cd.rug .r{color:#1f3a5a}
+.cd.kstar{background:#0e2a3a}
+.cd.kstar .pn{inset:27%}.cd.kstar.r-st .pn{inset:36% 25%}.cd.kstar.r-45 .pn{inset:31% 26%}.cd.kstar.r-a4 .pn{inset:34% 25%}.cd.kstar.r-wide .pn{inset:22% 33%}
+.cd.kstar .a{color:#fff7e2}.cd.kstar .t,.cd.kstar .te{color:#e9e2cf}.cd.kstar .r{color:#e3c07a}
+
+/* floral colourways + textile patterns (variations of kept designs) */
+.cd.bjas{background:#e4ebdf}.cd.bjas .pn{inset:20% 17%}.cd.bjas .a{color:#20342a}.cd.bjas .t{color:#3d5f45}.cd.bjas .te{color:#2f4436}.cd.bjas .r{color:#9a7a2a}
+.cd.bmari{background:#1d2f6b var(--cotton)}.cd.bmari .pn{inset:20% 17%}.cd.bmari .a{color:#fff6e2}.cd.bmari .t,.cd.bmari .te{color:#f3e3c3}.cd.bmari .r{color:#f2a73b}
+.cd.blotus{background:#0f5c6e}.cd.blotus .pn{inset:20% 17%}.cd.blotus .a{color:#fff7ef}.cd.blotus .t,.cd.blotus .te{color:#fde3dc}.cd.blotus .r{color:#f2d38a}
+.cd.kindigo{background:#1f3a8a var(--cotton)}.cd.kindigo .a{color:#fff}.cd.kindigo .t,.cd.kindigo .te{color:#efe7d6}.cd.kindigo .r{color:#e8a093}
+.cd.jamdani{background:#f8f6f0 var(--cotton)}.cd.jamdani .jwin{position:absolute;inset:14% 12%;background:#f8f6f0e8;border-radius:.4em;box-shadow:0 0 0 .08em #c9a24a}
+.cd.jamdani .pn{inset:18% 16%}.cd.jamdani .a{color:#22201b}.cd.jamdani .t{color:#5a4a2a}.cd.jamdani .te{color:#3e3a30}.cd.jamdani .r{color:#a8862e}
+.cd.gamchha{background:#f4efe2}
+.cd.gamchha::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 1.5em,#1e7a3a33 1.5em 1.9em,transparent 1.9em 2.1em,#b3261e40 2.1em 2.3em),repeating-linear-gradient(90deg,transparent 0 1.5em,#1e7a3a33 1.5em 1.9em,transparent 1.9em 2.1em,#b3261e40 2.1em 2.3em)}
+.cd.gamchha .pn{inset:18%}.cd.gamchha .gwin{position:absolute;inset:13%;background:#f4efe2f0;border-radius:.3em;box-shadow:0 0 0 .08em #1e7a3a55}
+.cd.gamchha .a{color:#1d1a16}.cd.gamchha .t{color:#1e6b34}.cd.gamchha .te{color:#3b3328}.cd.gamchha .r{color:#b3261e}
+.cd.lgold{background:#f3e6c6 var(--cotton)}
+.cd.lgold::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 .9em,#7a1f2a26 .9em 1em),repeating-linear-gradient(90deg,transparent 0 .9em,#b8862b2e .9em 1em)}
+.cd.lgold .a{color:#2a1a12}.cd.lgold .t{color:#7a1f2a}.cd.lgold .te{color:#3b2a20}.cd.lgold .r{color:#8a5a10}
+
+/* new floral + textile compositions */
+.cd.wreath{background:#f6f0e6 var(--cotton)}.cd.wreath .pn{inset:28%}.cd.wreath.r-st .pn{inset:36% 24%}.cd.wreath.r-45 .pn{inset:32% 26%}.cd.wreath.r-a4 .pn{inset:34% 25%}.cd.wreath.r-wide .pn{inset:22% 36%}
+.cd.wreath .a{color:#2b2420}.cd.wreath .t{color:#7a3e4f}.cd.wreath .te{color:#3e3530}.cd.wreath .r{color:#6f8a52}
+.cd.mughal{background:#fbf8f2}.cd.mughal .pn{inset:22% 27% 12%}.cd.mughal.r-wide .pn{inset:24% 30% 10%}
+.cd.mughal .a{color:#1f2a2a}.cd.mughal .t{color:#7a2a2a}.cd.mughal .te{color:#33302a}.cd.mughal .r{color:#a8862e}
+.cd.varch{background:#f4ece0 var(--grain)}.cd.varch .pn{inset:34% 22% 10%}.cd.varch.r-st .pn{inset:32% 18% 8%}.cd.varch.r-wide .pn{inset:30% 30% 8%}
+.cd.varch .a{color:#232018}.cd.varch .t{color:#5a6b3a}.cd.varch .te{color:#3a352a}.cd.varch .r{color:#b0563e}
+.cd.ikat{background:#f2ead8}.cd.ikat .pn{inset:24% 16%}.cd.ikat .iw{position:absolute;inset:20% 10%;background:#f6efdfee;border-radius:.3em}
+.cd.ikat .a{color:#1b2440}.cd.ikat .t{color:#9b2c2c}.cd.ikat .te{color:#2a2a35}.cd.ikat .r{color:#1f3a8a}
+.cd.pati{background:#d9c79a}.cd.pati .pw{position:absolute;inset:13%;background:#f7f0dc;border-radius:.25em;box-shadow:0 0 0 .14em #3d6b3a}.cd.pati .pn{inset:17%}
+.cd.pati .a{color:#22261a}.cd.pati .t{color:#2f5a2c}.cd.pati .te{color:#2a2a20}.cd.pati .r{color:#8a3a1a}
+.cd.block{background:#efe6d3 var(--cotton)}.cd.block .bw{position:absolute;inset:16% 12%;background:#f3ebdaf2;box-shadow:0 0 0 .06em #2b3f7a,0 0 0 .35em #f3ebda,0 0 0 .42em #2b3f7a}.cd.block .pn{inset:20% 16%}
+.cd.block .a{color:#1d1a16}.cd.block .t{color:#2b3f7a}.cd.block .te{color:#3b3328}.cd.block .r{color:#a33a2a}
+/* sacred places & seasons */
+.cd.mosque{background:linear-gradient(180deg,#14214a 0%,#3d3a6e 38%,#9c6178 66%,#e8a77a 100%);color:#fff}
+.cd.mosque .pn{inset:10% 12% 40%}.cd.mosque.r-st .pn{inset:14% 12% 38%}.cd.mosque.r-wide .pn{inset:8% 18% 44%}
+.cd.mosque .a{text-shadow:0 .08em .5em #0006}.cd.mosque .r{color:#ffe1b0}.cd.mosque .t,.cd.mosque .te{color:#fbeee3}
+.cd.cordoba{background:#f2e4cb var(--grain)}
+.cd.cordoba .pn{inset:30% 23% 17%}.cd.cordoba.r-wide .pn{inset:28% 33% 14%}.cd.cordoba.r-st .pn{inset:28% 21% 14%}
+.cd.cordoba .a,.cd.cordoba .te{color:#2a1a10}.cd.cordoba .t{color:#7a2414}.cd.cordoba .r{color:#a8321f}
+.cd.hajj{background:radial-gradient(80% 70% at 50% 30%,#fbfaf7,#ebe6dc 70%,#ddd5c6)}
+.cd.hajj .pn{inset:47% 12% 8%}.cd.hajj.r-st .pn{inset:42% 12% 10%}.cd.hajj.r-wide .pn{inset:12% 8% 12% 46%}
+.cd.hajj .a,.cd.hajj .te{color:#1b1a17}.cd.hajj .t{color:#3d3a33}.cd.hajj .r{color:#a07a2c}
+.cd.arafah{background:linear-gradient(180deg,#f9e4bd 0%,#f3c48a 45%,#e39a62 100%);color:#3a2212}
+.cd.arafah .pn{inset:6% 12% 56%}.cd.arafah.r-st .pn{inset:12% 12% 42%}.cd.arafah.r-wide .pn{inset:8% 16% 46%}
+.cd.arafah .a{color:#3a2212}.cd.arafah .t,.cd.arafah .te{color:#5a3418}.cd.arafah .r{color:#8a3d12}
+.cd.ramadan{background:radial-gradient(100% 80% at 50% 0%,#12485a,#0a2d3a 60%,#061c25);color:#fff}
+.cd.ramadan .pn{inset:40% 12% 10%}.cd.ramadan.r-st .pn{inset:36% 12% 10%}.cd.ramadan.r-wide .pn{inset:14% 10% 12% 40%}
+.cd.ramadan .r{color:#f2c46b}.cd.ramadan .t,.cd.ramadan .te{color:#dcebe9}
+.cd.qadr{background:radial-gradient(60% 50% at 50% 0%,#33467e,#0d1533 60%,#050818);color:#fff}
+.cd.qadr .pn{inset:24% 12% 12%}.cd.qadr .a{text-shadow:0 0 .6em #f6dfa080}.cd.qadr .r{color:#f3d58c}.cd.qadr .t,.cd.qadr .te{color:#dfe4f5}
+.cd.dunes{background:linear-gradient(180deg,#2b1f4a 0%,#7a3f5e 40%,#e07a4f 70%,#f2a65e 100%);color:#fff}
+.cd.dunes .pn{inset:18% 12% 38%}.cd.dunes.r-st .pn{inset:12% 12% 42%}.cd.dunes.r-wide .pn{inset:8% 18% 46%}
+.cd.dunes .r{color:#ffe0b3}.cd.dunes .t,.cd.dunes .te{color:#fff1e6}
