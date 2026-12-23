@@ -1,9 +1,17 @@
 // Everything personal stays in this browser (localStorage). No account, no tracking.
 import { useSyncExternalStore } from 'react'
+import { SURAHS } from './quran'
+import { edition, FONTS, FULL_RECITERS, HELPS, RECITERS, SCRIPTS } from './editions'
 
 export type Settings = {
-  translations: string[]
-  reciter: string
+  translations: string[] // shown under each ayah, in this order
+  translit: string | null
+  tafsir: string | null
+  script: string // Arabic text style
+  font: string
+  reciter: string // ayah by ayah
+  fullReciter: string | null // plays whole surahs as one recording
+  panel: boolean // reading settings open beside the text (wide screens)
   arabicSize: number // px at phone width
   theme: 'light' | 'dark'
 }
@@ -17,20 +25,77 @@ export type State = {
 
 const KEY = 'alquran:v2'
 const DEFAULT: State = {
-  settings: { translations: ['bn.bengali', 'en.sahih'], reciter: 'ar.alafasy', arabicSize: 30, theme: 'light' },
+  settings: { translations: ['bn.bengali', 'en.sahih'], translit: null, tafsir: null, script: 'quran-uthmani', font: 'Amiri Quran', reciter: 'ar.alafasy', fullReciter: null, panel: true, arabicSize: 30, theme: 'light' },
   last: null,
   bookmarks: [],
   pagesRead: [],
   days: {},
 }
 
+const isPlace = (s: unknown, a: unknown) => Number.isInteger(s) && Number.isInteger(a) && SURAHS[(s as number) - 1]?.ayahs >= (a as number) && (a as number) > 0
+
+/** Keep only what is valid, so an old or edited save can never break the app. */
+function clean(v: unknown): State {
+  const o = (v && typeof v === 'object' ? v : {}) as Partial<State>
+  const s = { ...DEFAULT.settings, ...(o.settings ?? {}) }
+  const text = (id: unknown, type: string) => (typeof id === 'string' && edition(id)?.type === type ? id : null)
+  let trs = (Array.isArray(s.translations) ? s.translations : []).filter((x): x is string => typeof x === 'string')
+  // transliteration used to sit among the translations
+  const lit = trs.find((x) => edition(x)?.type === 'transliteration')
+  trs = [...new Set(trs.filter((x) => edition(x)?.type === 'translation'))]
+  return {
+    settings: {
+      translations: trs,
+      translit: text(s.translit, 'transliteration') ?? lit ?? null,
+      tafsir: text(s.tafsir, 'tafsir'),
+      script: [...SCRIPTS, ...HELPS].some((x) => x.id === s.script) ? s.script : DEFAULT.settings.script,
+      font: FONTS.includes(s.font) ? s.font : DEFAULT.settings.font,
+      reciter: RECITERS.some((x) => x.id === s.reciter) ? s.reciter : DEFAULT.settings.reciter,
+      fullReciter: FULL_RECITERS.some((x) => x.id === s.fullReciter) ? s.fullReciter : null,
+      panel: s.panel !== false,
+      arabicSize: Math.min(60, Math.max(22, Number(s.arabicSize) || 30)),
+      theme: s.theme === 'dark' ? 'dark' : 'light',
+    },
+    last: o.last && isPlace(o.last.s, o.last.a) ? { s: o.last.s, a: o.last.a, at: Number(o.last.at) || 0 } : null,
+    bookmarks: (Array.isArray(o.bookmarks) ? o.bookmarks : []).filter((b) => b && isPlace(b.s, b.a)).map((b) => ({ s: b.s, a: b.a, at: Number(b.at) || 0 })),
+    pagesRead: [...new Set((Array.isArray(o.pagesRead) ? o.pagesRead : []).filter((p) => Number.isInteger(p) && p >= 1 && p <= 604))],
+    days: Object.fromEntries(Object.entries(o.days ?? {}).filter(([k, n]) => /^\d{4}-\d\d-\d\d$/.test(k) && Number(n) > 0)),
+  }
+}
+
 function read(): State {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) || 'null')
-    return v ? { ...DEFAULT, ...v, settings: { ...DEFAULT.settings, ...v.settings } } : DEFAULT
+    return v ? clean(v) : DEFAULT
   } catch {
     return DEFAULT
   }
+}
+
+/** Bookmarks, progress and settings as a small file. */
+export const backupFile = () => JSON.stringify({ app: 'al-quran', version: 2, saved: new Date().toISOString(), data: state }, null, 1)
+/** Puts a backup back. What is already here is kept: bookmarks, pages and days are joined together. */
+export function restore(text: string) {
+  let f: { app?: string; data?: unknown }
+  try {
+    f = JSON.parse(text)
+  } catch {
+    throw new Error('This is not an Al-Quran backup file.')
+  }
+  if (f?.app !== 'al-quran' || !f.data) throw new Error('This is not an Al-Quran backup file.')
+  const b = clean(f.data)
+  update((now) => {
+    const days = { ...now.days }
+    for (const [k, n] of Object.entries(b.days)) days[k] = Math.max(days[k] ?? 0, n)
+    return {
+      settings: b.settings,
+      last: (b.last?.at ?? 0) > (now.last?.at ?? 0) ? b.last : now.last,
+      bookmarks: [...now.bookmarks, ...b.bookmarks.filter((x) => !now.bookmarks.some((y) => y.s === x.s && y.a === x.a))].sort((x, y) => y.at - x.at),
+      pagesRead: [...new Set([...now.pagesRead, ...b.pagesRead])],
+      days,
+    }
+  })
+  return { bookmarks: b.bookmarks.length, pages: b.pagesRead.length }
 }
 
 let state: State = typeof localStorage === 'undefined' ? DEFAULT : read()

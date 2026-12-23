@@ -8,15 +8,20 @@
     "build": "tsc -b && vite build && node scripts/prerender.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
-    "meta": "node scripts/fetch-meta.mjs"
+    "meta": "node scripts/fetch-meta.mjs",
+    "editions": "node scripts/fetch-editions.mjs"
   },
   "dependencies": {
     "@fontsource/amiri": "^5.3.1",
     "@fontsource/amiri-quran": "^5.3.1",
     "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/harmattan": "^5.3.1",
     "@fontsource/hind-siliguri": "^5.3.1",
+    "@fontsource/lateef": "^5.3.1",
     "@fontsource/manrope": "^5.3.2",
+    "@fontsource/noto-naskh-arabic": "^5.3.1",
     "@fontsource/noto-serif-bengali": "^5.3.1",
+    "@fontsource/scheherazade-new": "^5.3.1",
     "@radix-ui/react-collapsible": "^1.1.12",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-dropdown-menu": "^2.1.16",

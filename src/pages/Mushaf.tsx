@@ -4,7 +4,12 @@ import { Icon } from '@/components/Icon'
 import { Choice } from '@/components/Choice'
 import { Slider } from '@/components/ui/slider'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
-import { BUNDLED, SURAHS, TRANSLATIONS, loadPage, loadPageEdition, peekPage, arNum, type Ayah } from '@/lib/quran'
+import { Loader } from '@/components/Loader'
+import { Arabic } from '@/components/Arabic'
+import { SettingsSheet } from '@/components/ReadingSettings'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { BUNDLED, SURAHS, UTHMANI, loadPage, pageTexts, peekPage, arNum, type Ayah } from '@/lib/quran'
+import { edition, editionName, isWordStyle, shortName } from '@/lib/editions'
 import { useStore, markRead, toggleBookmark } from '@/lib/store'
 import { player, usePlayer } from '@/lib/player'
 import { useSeo } from '@/lib/seo'
@@ -21,7 +26,7 @@ const useNarrow = () =>
   )
 
 /** Largest text that shows the whole page without scrolling (wide screens); narrow screens use the size from CSS. */
-function useFitText(narrow: boolean, ayahs: Ayah[] | null, scale: number) {
+function useFitText(narrow: boolean, ayahs: Ayah[] | null, scale: number, look: unknown) {
   const box = useRef<HTMLDivElement>(null)
   const text = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
@@ -53,7 +58,7 @@ function useFitText(narrow: boolean, ayahs: Ayah[] | null, scale: number) {
       ro.disconnect()
       document.fonts.removeEventListener('loadingdone', fit)
     }
-  }, [narrow, ayahs, scale])
+  }, [narrow, ayahs, scale, look])
   return { box, text }
 }
 
@@ -95,7 +100,13 @@ export function MushafPage() {
   const nav = useNavigate()
   const narrow = useNarrow()
   const settings = useStore((s) => s.settings)
-  const eds = settings.translations.length ? settings.translations : BUNDLED
+  const { translations, translit, tafsir, font } = settings
+  const eds = useMemo(() => {
+    const all = [...translations, ...(translit ? [translit] : []), ...(tafsir ? [tafsir] : [])]
+    return all.length ? all : BUNDLED
+  }, [translations, translit, tafsir])
+  // a page has no room for a meaning under every word, so those styles use the plain text here
+  const script = isWordStyle(settings.script) ? UTHMANI : settings.script
   const pl = usePlayer()
   const cur = pl.playing || pl.waiting ? pl.queue[pl.i]?.g : undefined
 
@@ -107,15 +118,17 @@ export function MushafPage() {
   const [hover, setHover] = useState<number | null>(null)
   const [drag, setDrag] = useState<number | null>(null)
   const [chosen, setChosen] = useState<string | null>(null)
+  const [sheet, setSheet] = useState(false)
 
   const lang = chosen && eds.includes(chosen) ? chosen : eds[0]
   const ayahs = loaded?.n === n ? loaded.ayahs : peekPage(n)
   const err = !ayahs && failed?.n === n ? failed.msg : ''
+  const styled = script === UTHMANI ? null : ayahs && ayahs.every((a) => extra[script]?.[a.g]) ? extra[script] : null
   const pick = ayahs?.find((a) => a.g === picked) ?? null
   const first = ayahs?.[0]
   const surahs = useMemo(() => [...new Set(ayahs?.map((a) => a.s) ?? [])], [ayahs])
   const queue = useMemo(() => ayahs?.map((a) => ({ s: a.s, n: a.n, g: a.g })) ?? [], [ayahs])
-  const { box, text } = useFitText(narrow, ayahs, settings.arabicSize / 30)
+  const { box, text } = useFitText(narrow, ayahs, settings.arabicSize / 30, styled ? font + script : font)
   const list = useRef<HTMLDivElement>(null)
   const names = surahs.map((s) => SURAHS[s - 1].en)
   const title = !names.length ? `Page ${n}` : names.length > 2 ? `${names[0]} to ${names[names.length - 1]}` : names.join(' and ')
@@ -146,14 +159,15 @@ export function MushafPage() {
   // translations we don't ship come from alquran.cloud; the page itself never waits for them
   useEffect(() => {
     let live = true
-    for (const ed of settings.translations.filter((e) => !BUNDLED.includes(e)))
-      loadPageEdition(n, ed)
-        .then((t) => live && setExtra((x) => ({ ...x, [ed]: { ...x[ed], ...t } })))
+    const want = [...eds, script].filter((e) => e !== UTHMANI && !BUNDLED.includes(e))
+    if (want.length && ayahs)
+      pageTexts(ayahs, want)
+        .then((t) => live && setExtra((x) => ({ ...x, ...Object.fromEntries(Object.entries(t).map(([e, m]) => [e, { ...x[e], ...m }])) })))
         .catch(() => {})
     return () => {
       live = false
     }
-  }, [n, settings.translations])
+  }, [ayahs, eds, script])
 
   // arrow keys turn the page, unless a control that uses them has the focus
   // (layout effect: a quick second press must already see the new page number)
@@ -205,6 +219,7 @@ export function MushafPage() {
         <span className="sp" />
         <button className="btn mu-btn quiet" disabled={!queue.length} onClick={() => listen(0)} aria-label="Listen to this page"><Icon name="play" /><span className="mu-wide">Listen to this page</span></button>
         <Link className="btn mu-btn quiet" to={first ? `/surah/${first.s}#${first.n}` : '/surah/1'} aria-label="Verse view"><Icon name="read" /><span className="mu-wide">Verse view</span></Link>
+        <button className="btn mu-btn quiet" onClick={() => setSheet(true)} aria-label="Reading settings"><Icon name="aa" /></button>
       </header>
 
       <div className="mu-stage">
@@ -221,7 +236,7 @@ export function MushafPage() {
                   <button className="btn" onClick={() => (setFailed(null), setRetry(retry + 1))}>Try again</button>
                 </div>
               ) : !ayahs ? (
-                <div className="mu-msg muted" role="status">Loading page {n}…</div>
+                <div className="mu-msg"><Loader text={`Opening page ${n}`} /></div>
               ) : (
                 <div className="mu-text q" ref={text} lang="ar">
                   {ayahs.map((a) => (
@@ -245,7 +260,7 @@ export function MushafPage() {
                         }}
                         onMouseEnter={() => setHover(a.g)}
                         onMouseLeave={() => setHover(null)}
-                      >{a.ar}</span>{' '}
+                      >{styled ? <Arabic style={script} text={styled[a.g]} /> : a.ar}</span>{' '}
                       <span className={`mu-no${a.n > 99 ? ' d3' : ''}`}><Star /><b>{arNum(a.n)}</b></span>{' '}
                     </span>
                   ))}
@@ -260,7 +275,14 @@ export function MushafPage() {
           <section className="mu-mean" aria-label="Meaning">
             <div className="mu-mh">
               <h2>Meaning</h2>
-              {eds.length > 1 && <Choice label="Translation" value={lang} onChange={setChosen} options={eds.map((e) => [e, TRANSLATIONS.find((t) => t.id === e)?.short ?? e])} />}
+              {eds.length > 1 && eds.length < 4 && !tafsir && !translit ? (
+                <Choice label="Translation" value={lang} onChange={setChosen} options={eds.map((e) => [e, shortName(e, eds)])} />
+              ) : eds.length > 1 && (
+                <Select value={lang} onValueChange={setChosen}>
+                  <SelectTrigger className="h-10 max-w-[270px] rounded-xl bg-card font-semibold" aria-label="Translation"><SelectValue /></SelectTrigger>
+                  <SelectContent>{eds.map((e) => <SelectItem key={e} value={e}>{editionName(edition(e)!)}</SelectItem>)}</SelectContent>
+                </Select>
+              )}
             </div>
             <div className="mu-list" ref={list}>
               {ayahs?.map((a, i) => (
@@ -269,7 +291,7 @@ export function MushafPage() {
                   <div className={`mu-m${state(a.g)}`} data-g={a.g} onClick={() => setPicked(a.g)} onMouseEnter={() => setHover(a.g)} onMouseLeave={() => setHover(null)}>
                     <b>{a.n}</b>
                     <div>
-                      <p className={lang.startsWith('bn') ? 'bns' : ''} dir={lang.startsWith('ur') ? 'rtl' : undefined}>{meaning(a, lang)}</p>
+                      <p className={lang.startsWith('bn') ? 'bns' : ''} dir={edition(lang)?.rtl ? 'rtl' : undefined}>{meaning(a, lang)}</p>
                       {a.g === picked && <Actions a={a} onListen={() => listen(i)} />}
                     </div>
                   </div>
@@ -293,13 +315,14 @@ export function MushafPage() {
             <>
               <SheetTitle className="pr-10">{SURAHS[pick.s - 1].en} {pick.s}:{pick.n}</SheetTitle>
               {eds.map((e) => (
-                <p key={e} className={e.startsWith('bn') ? 'bns' : ''} dir={e.startsWith('ur') ? 'rtl' : undefined}>{meaning(pick, e)}</p>
+                <p key={e} className={e.startsWith('bn') ? 'bns' : ''} dir={edition(e)?.rtl ? 'rtl' : undefined}>{meaning(pick, e)}</p>
               ))}
               <Actions a={pick} onListen={() => (listen(ayahs!.indexOf(pick)), setPicked(null))} />
             </>
           )}
         </SheetContent>
       </Sheet>
+      <SettingsSheet open={sheet} onClose={() => setSheet(false)} />
     </div>
   )
 }

@@ -8,13 +8,15 @@
 
 ## Features
 
-- **Reader:** all 114 surahs and 30 juz, verse by verse or as flowing text, with up to four translations at once (Bangla, English, transliteration, Urdu) and adjustable Arabic size
+- **Reader:** by surah, juz, hizb, ruku, manzil or page, verse by verse or as flowing text, with any mix of 116 translations in 48 languages, 4 transliterations and 8 tafsirs
+- **Arabic your way:** 8 text styles, 6 fonts, adjustable size, tajweed colours, and word by word with meaning, pronunciation or grammar
 - **Mushaf pages:** the 604 pages of the Madani mushaf with the meaning beside each page; swipe, arrow keys or a slider to turn, listen to a page, save an ayah or make a card from it
-- **Follow-along recitation:** five reciters, with the ayah being recited highlighted. Practice options: loop the surah, repeat each ayah, change the speed, or pause after each ayah to say it back
+- **Recitation:** 37 ayah-by-ayah recordings with the ayah being recited highlighted, and 148 full-surah recordings. Practice options: loop the surah, repeat each ayah, change the speed, or pause after each ayah to say it back
 - **Ayah cards:** turn any ayah into an image in 19 designs (Nakshi Kantha, Jamdani, Zellige, florals and more) and five sizes, up to 4K. Text fits itself, and long passages split between ayahs, never inside one
-- **Search:** a word in English or Bangla, a surah name, or a reference like `2:255`
+- **Search:** a word in any translation or in Arabic, a surah name, or a reference like `2:255`
 - **My Quran:** khatam progress, streak, weekly reading and bookmarks, saved only in the browser
-- **Offline:** installs as an app; anything opened once works without internet
+- **Offline:** installs as an app. Text you open is saved, and the Downloads page saves a surah or the whole Quran, text and recitation, and shows and deletes what is stored
+- **Backup:** save bookmarks, progress and settings to a file and restore them on another device
 - Light and dark mode, on phone, tablet and desktop
 
 ## Tech
@@ -37,20 +39,25 @@ The first build downloads the text of every surah from alquran.cloud and keeps i
 | Path | What it does |
 | --- | --- |
 | `src/lib/quran.ts` | Loads and caches Quran text; finds juz, pages and rukus |
+| `src/lib/editions.ts` | Every translation, tafsir, text style and reciter, from `src/data/editions.json` |
+| `src/lib/offline.ts` | Downloads, storage sizes and deleting |
+| `src/lib/arabic.ts` | Reads the tajweed and word-by-word texts |
 | `src/lib/player.ts` | Recitation player and practice options |
 | `src/lib/store.ts` | Settings, progress and bookmarks (localStorage) |
 | `src/cards/` | Card designs and the text-fitting engine |
 | `src/components/ui/` | Shared shadcn/ui components; change a control's look here |
-| `scripts/prerender.mjs` | Writes 147 pages for search engines, the 604 mushaf page files (`data/page/*.json`), `sitemap.xml`, `robots.txt` and the offline shell |
+| `scripts/prerender.mjs` | Writes 148 pages for search engines, the mushaf page and surah files (`data/page/*.json`, `data/surah/*.json`), `sitemap.xml`, `robots.txt` and the offline shell |
 | `scripts/fetch-meta.mjs` | Refreshes `src/data/quran-meta.json` (`npm run meta`) |
+| `scripts/fetch-editions.mjs` | Checks what the API offers and refreshes `src/data/editions.json` (`npm run editions`) |
 
 The site address is set in `src/lib/quran.ts`, `scripts/prerender.mjs` and `index.html`.
 
 ## Credits
 
 - Quran text: [Tanzil Project](https://tanzil.net) (Uthmani), through [alquran.cloud](https://alquran.cloud)
-- Translations: Muhiuddin Khan and Zohurul Hoque (Bangla), Saheeh International (English), Fateh Muhammad Jalandhry (Urdu)
-- Recitation audio: [Islamic Network](https://islamic.network)
+- Translations, tafsirs and other texts: their authors and publishers, through [Al Quran Cloud](https://alquran.cloud); see its [full credits](https://alquran.cloud/contributors)
+- Recitation audio: [Islamic Network](https://islamic.network); recitation downloads: [EveryAyah](https://everyayah.com)
+- Open Quran icon: based on an icon from IconOven (MIT)
 
 The Quran text and translations belong to their sources and keep their own terms.
 

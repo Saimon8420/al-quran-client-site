@@ -84,11 +84,11 @@ function deco(t){
 
 export const RATIO={'r-sq':1,'r-45':1.25,'r-st':1.7778,'r-wide':.5625,'r-a4':1.4142};
 /* ayah = {ars:[arabic per ayah incl. ﴿n﴾], bns:[], ens:[], ref, refar} */
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export function cd(t,w,o){o={tr:'bn',r:'r-sq',ref:'en',ded:'',...o};const A=o.ayah;const d=document.createElement('div');d.className=`cd ${t} ${o.r}`;d.style.setProperty('--w',w+'px');d.style.setProperty('--r',RATIO[o.r]);
  const ar=A.ars.join(' ').replace(/(\S+) ﴿([^﴾]+)﴾/g,'<span class="e" style="font-size:1em">$1 <span class="e">﴿$2﴾</span></span>');
- const tb=(o.tr==='bn'||o.tr==='both')?`<div class="t">${A.bns.join(' ')}</div>`:'';const te=(o.tr==='en'||o.tr==='both')?`<div class="te">${A.ens.join(' ')}</div>`:'';
+ const tb=(o.tr==='bn'||o.tr==='both')?`<div class="t" dir="auto">${esc(A.bns.join(' '))}</div>`:'';const te=(o.tr==='en'||o.tr==='both')?`<div class="te" dir="auto">${esc(A.ens.join(' '))}</div>`:'';
  const ref=o.ref==='off'?'':`<div class="r">${o.ref==='ar'?`<span style="font-family:Amiri;letter-spacing:0;text-transform:none;font-size:1.6em">${A.refar}</span>`:A.ref}</div>`;
- const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  d.innerHTML=`${deco(t)}<div class="pn"><div class="a">${ar}</div>${tb}${te}${ref}${o.ded?`<div class="ded">${esc(o.ded)}</div>`:''}</div>`;return d}
 export function fit(c){const p=c.querySelector('.pn'),a=p.querySelector('.a');const over=()=>{if(p.scrollHeight>p.clientHeight+1||p.scrollWidth>p.clientWidth+1)return true;const pr=p.getBoundingClientRect();return [...p.querySelectorAll('*')].some(e=>{const b=e.getBoundingClientRect();return b.width&&(b.top<pr.top-1||b.bottom>pr.bottom+1||b.left<pr.left-1||b.right>pr.right+1)})};
  let s=parseFloat(getComputedStyle(a).fontSize)/parseFloat(getComputedStyle(c).fontSize),t=.85;

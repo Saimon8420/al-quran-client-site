@@ -29,9 +29,9 @@
 
 /* Kantha & Zellige — cotton paper, kantha stitching, zellige tiles, red ink seal */
 :root {
-  --paper: #f3ecdf; --paper2: #ece3d2; --card: #f8f3ea; --ink: #1d1a16; --ink2: #4e4639; --ink3: #7d7262; --rule: #d9cdb6;
+  --paper: #f3ecdf; --paper2: #ece3d2; --card: #f8f3ea; --ink: #1d1a16; --ink2: #4e4639; --ink3: #6f6555; --rule: #d9cdb6;
   --red: #b3261e; --indigo: #1f3a8a; --teal: #0f5c6e; --terra: #c4683a; --sun: #d9a441; --hl: #fff4d6;
-  --ar-size: 30px;
+  --ar-size: 30px; --ar-font: 'Amiri Quran';
   color-scheme: light;
 }
 .dark {
@@ -113,11 +113,13 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 .vhead { display: flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 800; color: var(--ink3) }
 .vhead .no { margin-right: auto }
 .vhead .ib { width: 36px; height: 36px }
+/* the chosen font applies to Quran text only, never to titles or numbers */
+.ar, .reading, .bism, .mu-text { font-family: var(--ar-font), 'Amiri Quran', Amiri, serif }
 .v .ar { font-size: var(--ar-size); line-height: 2.2; text-align: right; margin: 4px 0 6px }
 .mk { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; font-size: .58em; line-height: 1; border-radius: 50%; box-shadow: 0 0 0 1.4px var(--red), 0 0 0 3px var(--paper), 0 0 0 4px color-mix(in srgb, var(--red) 35%, transparent); color: var(--red); font-family: Amiri, serif; font-weight: 700; vertical-align: .25em; margin: 0 .2em }
 .v .tr { font-size: 15.5px; line-height: 1.7; color: var(--ink2); margin-top: 6px }
 .v .tr.bnt { font-family: 'Noto Serif Bengali', serif; font-size: 16.5px }
-.v .tr small { display: block; font-size: 11px; font-weight: 800; color: var(--ink3); font-family: Manrope, sans-serif }
+.v .tr small { display: block; font-size: 12px; font-weight: 800; color: var(--ink3); font-family: Manrope, sans-serif }
 .sajdanote { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--terra) }
 .reading { font-size: var(--ar-size); line-height: 2.3; text-align: justify; text-align-last: center; padding: 10px 6px }
 .reading .on { background: var(--hl); border-radius: 6px }
@@ -213,6 +215,13 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 /* player */
 .player { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: 18px; width: min(760px, calc(100% - 24px)); border-radius: 20px; background: #1d1a16; color: #f3ecdf; padding: 10px 12px; box-shadow: 0 18px 40px -18px #000a }
 @media (max-width: 860px) { .player { bottom: calc(72px + env(safe-area-inset-bottom)) } }
+@media (min-width: 1101px) { .shell:has(.rd.open) .player { left: calc((100% + 232px - 400px) / 2); width: min(760px, calc(100% - 232px - 400px - 40px)) } }
+@media (max-width: 560px) {
+  .rd-main .topbar { flex-wrap: wrap }
+  .rd-main .topbar .sp { display: none }
+  .rd-main .topbar > [role=combobox] { flex: 1; width: auto }
+}
+@media (max-width: 380px) { .rs-tabs { padding: 0 4px } .rs-tabs button { padding: 0 6px; font-size: 13px } }
 .prow { display: flex; align-items: center; gap: 10px }
 .pp { width: 46px; height: 46px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; flex: none }
 .player .ib { color: #f3ecdf; }
@@ -233,7 +242,8 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 .srow .q { white-space: nowrap; margin-left: auto; font-size: 21px; line-height: 1.6 }
 .srow .rd { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--red) }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; margin: 26px 0 14px }
-.tabs button { padding: 12px 14px; font-weight: 800; font-size: 14px; color: var(--ink3); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap }
+.tabs button sup { margin-left: 3px; font-size: 11px; color: var(--ink3) }
+.tabs button { min-height: 46px; padding: 0 13px; font-weight: 800; font-size: 14px; color: var(--ink3); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap }
 .tabs button.on { color: var(--ink); border-color: var(--red) }
 .grid30 { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px }
 
@@ -249,7 +259,7 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 
 /* card maker */
 .maker { display: grid; grid-template-columns: 1fr 380px; gap: 22px; align-items: start }
-@media (max-width: 980px) { .maker { grid-template-columns: 1fr } }
+@media (max-width: 980px) { .maker { grid-template-columns: minmax(0, 1fr) } }
 .stage { background: var(--paper2); border-radius: 20px; padding: 22px; display: grid; place-items: center; min-height: 420px }
 .stage .cd { box-shadow: 0 24px 40px -24px #2a1f1088 }
 .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px }
@@ -269,7 +279,7 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 .mini b { font-family: Manrope, sans-serif; font-weight: 800; letter-spacing: -.03em; font-size: 24px; line-height: 1.1; display: block }
 .mini small { font-size: 12px; color: var(--ink3); font-weight: 700 }
 .mini .tilestrip { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background-size: 8px 8px }
-.daily { margin-top: 12px; border-radius: 18px; background: var(--teal); color: #f3ecdf; padding: 16px 18px; position: relative; overflow: hidden }
+.daily { border-radius: 18px; background: var(--teal); color: #f3ecdf; padding: 16px 18px; position: relative; overflow: hidden }
 .daily::before { content: ''; position: absolute; inset: 0; background: var(--zellige-dark); background-size: 40px 40px; opacity: .14 }
 .daily > * { position: relative }
 .daily .q { font-size: 24px; line-height: 2; text-align: right }
@@ -278,9 +288,128 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 .juzmap a { height: 36px; border-radius: 6px; background: var(--paper2); display: grid; place-items: center; font-size: 11px; font-weight: 800; color: var(--ink3) }
 .juzmap a.d { background: var(--indigo); color: #fff }
 .juzmap a.p { background: linear-gradient(90deg, var(--indigo) var(--pc), var(--paper2) var(--pc)); color: var(--ink2) }
-.skel { background: linear-gradient(90deg, var(--paper2), var(--card), var(--paper2)); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 12px }
-@keyframes sk { to { background-position: -200% 0 } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
+/* loader: open Quran in a turning star */
+.starbox { display: inline-flex }
+.star { overflow: visible }
+.star rect { fill: none; stroke-width: 2; stroke-linejoin: round; transform-origin: 50px 50px }
+.star .q1 { stroke: var(--red) }
+.star .q2 { stroke: var(--teal); transform: rotate(45deg) }
+.star .bk { fill: #fffaf0; stroke: #b3261e; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round }
+.star .tx { fill: none; stroke: #0f5c6e; stroke-width: .75; stroke-linecap: round }
+.star .ay path { fill: #d9a441 }
+.star .ay circle { fill: none; stroke: #fffaf0; stroke-width: .36 }
+.dark .star .bk, .love .star .bk, .daily .star .bk { stroke: #d9a441 }
+.love .star rect, .daily .star rect { stroke: #f3ecdf; stroke-width: 1.6 }
+.ld { display: grid; justify-items: center; gap: 14px; padding: 34px 0 26px; text-align: center; font-size: 15px }
+.ld .star { width: 136px; height: 136px }
+.ld .q1 { animation: turn 6s linear infinite }
+.ld .q2 { animation: turn2 6s linear infinite }
+.ld.sm { grid-auto-flow: column; justify-content: center; align-items: center; gap: 14px; padding: 16px 0 }
+.ld.sm .star { width: 56px; height: 56px }
+.gh { display: grid; gap: 14px; padding: 22px 0; border-bottom: 1px solid var(--rule) }
+.gh i { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--paper2) 30%, var(--rule) 50%, var(--paper2) 70%) 0 / 300% 100%; animation: sk 1.6s linear infinite }
+.gh i:first-child { height: 26px; margin-left: auto }
+@keyframes turn { to { transform: rotate(90deg) } }
+@keyframes turn2 { from { transform: rotate(45deg) } to { transform: rotate(135deg) } }
+@keyframes sk { from { background-position: 100% 0 } to { background-position: 0 0 } }
+
+/* reading settings */
+.rs { display: flex; flex-direction: column; height: 100%; min-height: 0 }
+.rs-h { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 2px 18px }
+.rs-h h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.02em }
+.rs-tabs { display: flex; padding: 0 10px; border-bottom: 1px solid var(--rule) }
+.rs-tabs button { min-height: 46px; padding: 0 10px; font-size: 14px; font-weight: 800; color: var(--ink3); border-bottom: 2.5px solid transparent }
+.rs-tabs button.on { color: var(--red); border-color: var(--red) }
+.rs-p { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 14px 18px 40px; scrollbar-width: thin }
+.rs-p h3 { margin: 22px 0 6px; font-size: 14px; font-weight: 800 }
+.rs-p > h3:first-child, .rs-p > [role=radiogroup]:first-child > h3 { margin-top: 0 }
+.rs-hint { margin: 0 0 10px; font-size: 13.5px; line-height: 1.55; color: var(--ink3) }
+.rs-r { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 7px 8px; border-bottom: 1px solid var(--rule); text-align: left }
+button.rs-r:hover { background: var(--paper2) }
+.rs-t { flex: 1; min-width: 0 }
+.rs-t b { display: block; font-size: 14px; line-height: 1.4; overflow-wrap: break-word }
+.rs-t small { display: block; font-size: 12.5px; line-height: 1.4; color: var(--ink3) }
+.rs-r.on .rs-t b { color: var(--red) }
+.rs-r .ib:disabled { opacity: .25 }
+.rs-r .ib { width: 36px }
+.rs-ck { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1.6px var(--ink3) }
+.rs-ck.sq { border-radius: 6px }
+.rs-ck svg { width: 13px; height: 13px; stroke-width: 3; opacity: 0 }
+.rs-r.on .rs-ck { background: var(--red); box-shadow: none; color: var(--card) }
+.rs-r.on .rs-ck svg { opacity: 1 }
+.rs-smp { direction: rtl; font-size: 23px; line-height: 1.7; white-space: nowrap }
+.rs-g { position: sticky; top: -14px; z-index: 1; padding: 12px 8px 5px; font-size: 13px; font-weight: 800; color: var(--teal); background: var(--card); border-bottom: 1px solid var(--rule) }
+.rs-try { display: flex; align-items: center }
+.rs-try .rs-r { flex: 1; min-width: 0 }
+.rs-sheet { height: 100dvh }
+
+/* reader with the settings beside it */
+.page:has(.rd.open) { max-width: none; padding: 0 }
+.rd.open { display: grid; grid-template-columns: minmax(0, 1fr) 400px }
+.rd.open .rd-main { width: 100%; max-width: 1180px; margin-inline: auto; padding: 20px 28px 110px }
+.rd-side { position: sticky; top: 0; height: 100dvh; background: var(--card); border-left: 1px solid var(--rule) }
+.shell:has(.player) .rd-side .rs-p { padding-bottom: 130px }
+.rd-wait { position: fixed; z-index: 45; left: 50%; bottom: 100px; transform: translateX(-50%); padding: 10px 18px; border-radius: 14px; background: #1d1a16; color: #f3ecdf; font-size: 14px; font-weight: 700 }
+@media (max-width: 860px) { .rd-wait { bottom: calc(150px + env(safe-area-inset-bottom)) } }
+.v .tr[dir=rtl], .mu-m p[dir=rtl], .mu-sheet p[dir=rtl] { font-family: 'Noto Naskh Arabic', serif; font-size: 18px; line-height: 1.95 }
+.clip { max-height: 7.8em; overflow: hidden }
+.more { min-height: 40px; font: 800 13px Manrope, sans-serif; color: var(--red) }
+
+/* text styles */
+.tj { color: var(--c) }
+.dark .tj { color: color-mix(in srgb, var(--c) 45%, #fff) }
+.tjkey { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 14px; font: 700 12.5px/1.5 Manrope, sans-serif; direction: ltr; text-align: left }
+.tjkey span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: currentColor }
+.v .ww { display: flex; flex-wrap: wrap; gap: 6px 18px; line-height: 1.9 }
+.v .ww > span:not(:last-child) { display: grid; justify-items: center; align-content: start }
+.v .ww > span:last-child { align-self: flex-start; margin-top: .35em }
+.v .ww i { max-width: 130px; margin-top: 12px; font: 600 12.5px/1.35 Manrope, sans-serif; direction: ltr; text-align: center; color: var(--ink2) }
+.v .ww em { font: 700 12px/1.4 Manrope, sans-serif; direction: ltr; color: var(--teal) }
+.v .ww.kids { font-size: calc(var(--ar-size) * 1.3) }
+
+/* downloads and about */
+.dn, .ab { max-width: 1080px }
+.dn section, .ab section { padding: 22px 0; border-top: 1px solid var(--rule) }
+.dn > .sub + section, .ab-2 > section { border-top: 0 }
+.h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800 }
+.dn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 }
+.dn-bar { display: flex; height: 14px; margin: 12px 0 8px; border-radius: 7px; overflow: hidden; background: var(--paper2) }
+.dn-bar i { min-width: 5px }
+.dn-key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; font-weight: 700 }
+.dn-key i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px }
+.dn-keep { display: flex; align-items: center; gap: 14px; margin-top: 18px }
+.dn-ok { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--teal); color: var(--card) }
+.dn-job { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; padding: 12px 0 }
+.dn-job > div { min-width: 0 }
+.dn-job b { font-size: 14px }
+.dn-job small { display: block; font-size: 13px; color: var(--ink3) }
+.dn-job progress { grid-column: 1 / -1; grid-row: 2; width: 100%; height: 8px; appearance: none; border: 0; border-radius: 99px; overflow: hidden; background: var(--paper2) }
+.dn-job progress::-webkit-progress-bar { background: var(--paper2) }
+.dn-job progress::-webkit-progress-value { background: var(--teal) }
+.dn-job progress::-moz-progress-bar { background: var(--teal) }
+.dn-it { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 0; border-bottom: 1px solid var(--rule) }
+.dn-it > small { font-size: 13px; color: var(--ink3); white-space: nowrap }
+.dn-it summary { min-height: 32px; padding-top: 6px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--red) }
+.dn-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0 }
+.dn-chips button { display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 10px; border-radius: 10px; background: var(--paper2); font-size: 13px; font-weight: 700 }
+.dn-chips svg { width: 14px; height: 14px }
+.love { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin: 16px 0 6px; padding: 26px 28px; border-radius: 18px; background: #0f5c6e; color: #f3ecdf }
+.dark .love, .dark .daily { background: #0f4653 }
+.love h2 { margin: 0 0 8px; font-size: 25px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3 }
+.love p { margin: 0; max-width: 62ch; font-size: 16px; line-height: 1.7 }
+.love .star { flex: none; width: 156px; height: 156px; margin: -14px 26px -14px 0 }
+.ab-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px }
+.ab-l { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 8px 0; border-bottom: 1px solid var(--rule) }
+.ab-l:hover b { color: var(--red) }
+.ab-l > svg { width: 16px; color: var(--ink3) }
+@media (max-width: 760px) {
+  .ab-2 { grid-template-columns: minmax(0, 1fr) }
+  .love { padding: 20px }
+  .love .starbox { display: none }
+  .love h2 { font-size: 21px }
+}
+
 /* cards keep their own colours whatever the app theme */
 .cd { --red: #b3261e; --indigo: #1f3a8a; --teal: #0f5c6e; --terra: #c4683a; --ink: #1d1a16; color: #1d1a16 }
 
@@ -288,18 +417,6 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 
 [cmdk-input]:focus-visible { outline: none }
 
-/* folding "About this app" (sidebar, phone menu, My Quran) */
-.acc { border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 4px }
-.acc summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; color: var(--ink2) }
-.acc summary::-webkit-details-marker { display: none }
-.acc summary:hover { background: var(--paper2) }
-.acc .chev { margin-left: auto; transition: transform .2s }
-.acc[open] .chev { transform: rotate(180deg) }
-.accb { padding: 0 12px 6px }
-.accb .lb { display: block; font-size: 11px; font-weight: 700; color: var(--ink3); margin: 8px 0 2px }
-.accb a { display: block; font-size: 13px; font-weight: 600; color: var(--ink2); padding: 3px 0 }
-.accb a:hover { color: var(--red) }
-.accb .credit { font-size: 11px; color: var(--ink3); margin: 8px 0 0; line-height: 1.45 }
 /* phone header */
 .mhead { display: none }
 @media (max-width: 860px) {
@@ -311,14 +428,12 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 @media (min-width: 861px) and (max-width: 1100px) {
   .shell { grid-template-columns: 72px 1fr }
   .side { padding: 16px 8px; align-items: center }
-  .side .brand b, .side .nav .lbl-t, .side .acc { display: none }
+  .side .brand b, .side .nav .lbl-t { display: none }
   .side .nav { padding: 11px; justify-content: center }
-  .side .info { display: grid !important }
 }
-.side .info { display: none }
 /* home top row */
-.homerow { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; align-items: stretch }
-@media (max-width: 1000px) { .homerow { grid-template-columns: 1fr } }
+.homerow { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: stretch }
+@media (max-width: 1000px) { .homerow { grid-template-columns: minmax(0, 1fr) } }
 .homerow .minis { margin-top: 0 }
 
 .phone-only { display: none }
@@ -331,3 +446,40 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 /* dark surface: the same shared controls, with the player's own colours */
 .player { --card: #2a261f; --rule: #ffffff2e; --ink: #f3ecdf; --ink2: #e2d8c4; --ink3: #b5aa95; --red: #e0675c }
 .player .pp { background: #b3261e }
+
+/* home: search, quick links and ways to browse */
+.findrow { display: flex; gap: 8px; margin-bottom: 14px }
+.findbox { position: relative; flex: 1; min-width: 0 }
+.findbox > span { position: absolute; left: 16px; top: 16px; color: var(--ink3) }
+.homecol { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 14px }
+.ql { display: flex; flex-wrap: wrap; gap: 8px }
+.ql a { flex: none; display: flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 20px; background: var(--paper2); font-size: 13.5px; font-weight: 700 }
+.ql a:hover { color: var(--red) }
+.daily { font-size: 15.5px }
+.daily p { margin: 4px 0; line-height: 1.6 }
+.daily hr { margin: 14px 0; border: 0; border-top: 1px solid #ffffff38 }
+.daily small { font-size: 13px }
+.dailyh { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 700 }
+.dailyh .h3 { margin: 0 }
+.dailyh button, .dbtn { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 13px; border-radius: 11px; background: #ffffff1f; font-size: 13px; font-weight: 700; white-space: nowrap }
+.dailyh button:hover, .dbtn:hover { background: #ffffff33 }
+.grid30 { grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)) }
+.nums { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 6px }
+.nums a { display: grid; place-items: center; height: 44px; border-radius: 9px; background: var(--paper2); font-size: 13px; font-weight: 700 }
+.nums a:hover { background: var(--teal); color: var(--paper) }
+.rk { display: flex; align-items: center; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--rule); content-visibility: auto; contain-intrinsic-size: auto 62px }
+.rk > a { flex: none; width: 170px; font-size: 14px; font-weight: 800 }
+.hz { align-items: flex-start }
+.hz:hover { box-shadow: none }
+.hq { display: flex; gap: 6px; margin-top: 8px }
+.hq a { display: grid; place-items: center; min-width: 40px; min-height: 40px; padding: 0 9px; border-radius: 9px; background: var(--paper2); font-size: 13px; font-weight: 700 }
+.hq a:hover { background: var(--teal); color: var(--paper) }
+@media (max-width: 860px) {
+  .findrow { flex-wrap: wrap }
+  .findbox { flex-basis: 100% }
+  .findrow > button[role=combobox] { flex: 1; min-width: 0 }
+  .ql { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px }
+  .rk { display: block }
+  .rk > a { display: block; padding-bottom: 6px }
+}
+.pseek { display: flex; align-items: center; gap: 12px; padding: 8px 6px 2px; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums }

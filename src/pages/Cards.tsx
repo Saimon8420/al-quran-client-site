@@ -7,6 +7,10 @@ import { SurahPicker } from '@/components/SurahPicker'
 import { Input } from '@/components/ui/input'
 import { Choice } from '@/components/Choice'
 import { SURAHS, loadRange, arNum, type Ayah } from '@/lib/quran'
+import { Loader } from '@/components/Loader'
+import { SearchIn } from '@/components/SearchIn'
+import { edition, langName } from '@/lib/editions'
+import { useStore } from '@/lib/store'
 import { useSeo } from '@/lib/seo'
 // @ts-expect-error plain JS module
 import { cd, fit, fitOrSplit, TEMPLATES, texturesReady } from '@/cards/engine.js'
@@ -19,10 +23,10 @@ const SIZES = [
   { id: 'r-wide', label: 'Cover', short: 'Cover', shape: [14, 8], px: [2560, 1440] },
   { id: 'r-a4', label: 'Print A4', short: 'A4', shape: [10, 13], px: [2480, 3508] },
 ]
-const toCard = (a: Ayah[]) => ({
+const toCard = (a: Ayah[], one: string, two: string) => ({
   ars: a.map((x) => `${x.ar} ﴿${arNum(x.n)}﴾`),
-  bns: a.map((x) => x.tr['bn.bengali'] ?? ''),
-  ens: a.map((x) => x.tr['en.sahih'] ?? ''),
+  bns: a.map((x) => x.tr[one] ?? ''),
+  ens: a.map((x) => x.tr[two] ?? ''),
   ref: `${SURAHS[a[0].s - 1].en} ${a[0].s}:${a[0].n}${a.length > 1 ? `–${a[a.length - 1].n}` : ''}`,
   refar: `${SURAHS[a[0].s - 1].ar.replace(/^سُورَةُ\s*/, '')} ${arNum(a[0].n)}${a.length > 1 ? `–${arNum(a[a.length - 1].n)}` : ''}`,
 })
@@ -37,6 +41,10 @@ export function Cards() {
   const [err, setErr] = useState('')
   const [tpl, setTpl] = useState<string>('kantha')
   const [tr, setTr] = useState('bn')
+  // any translation can go on a card: Bangla ones in the first place, everything else in the second
+  const mine = useStore((s) => s.settings.translations)
+  const [one, setOne] = useState(() => mine.find((e) => edition(e)?.lang === 'bn') ?? 'bn.bengali')
+  const [two, setTwo] = useState(() => mine.find((e) => edition(e)?.lang !== 'bn') ?? 'en.sahih')
   const [size, setSize] = useState('r-sq')
   const [ref, setRef] = useState('en')
   const [ded, setDed] = useState('')
@@ -50,13 +58,13 @@ export function Cards() {
     let live = true
     setAyahs(null)
     setErr('')
-    loadRange(s, a, to, ['bn.bengali', 'en.sahih']).then((r) => live && setAyahs(r)).catch((e) => live && setErr(e.message))
+    loadRange(s, a, to, [one, two]).then((r) => live && setAyahs(r)).catch((e) => live && setErr(e.message))
     return () => {
       live = false
     }
-  }, [s, a, to])
+  }, [s, a, to, one, two])
 
-  const card = useMemo(() => (ayahs?.length ? toCard(ayahs) : null), [ayahs])
+  const card = useMemo(() => (ayahs?.length ? ayahs[0].tr[one] !== undefined && ayahs[0].tr[two] !== undefined ? toCard(ayahs, one, two) : null : null), [ayahs, one, two])
   const opts = { tr, r: size, ref, ded }
 
   // draw the big preview
@@ -143,7 +151,7 @@ export function Cards() {
       <p className="sub" style={{ marginBottom: 16 }}>Pick an ayah and a design. The Quran text comes from the source and can’t be edited.</p>
       <div className="maker">
         <div>
-          <div className="stage" ref={stage} aria-live="polite">{err ? <p>{err}</p> : !card && <div className="skel" style={{ width: 320, height: 320 }} />}</div>
+          <div className="stage" ref={stage} aria-live="polite">{err ? <p>{err}</p> : !card && <Loader text="Opening the ayah" />}</div>
           {parts.length > 1 && (
             <div style={{ display: 'flex', gap: 6, justifyContent: 'center', marginTop: 10, flexWrap: 'wrap' }}>
               <span className="muted" style={{ fontSize: 13, alignSelf: 'center' }}>Split between ayahs into {parts.length} cards:</span>
@@ -156,7 +164,7 @@ export function Cards() {
           <div className="panel">
             <div className="field">
               <span className="lbl">Ayah</span>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 70px 70px', gap: 8 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 64px 64px', gap: 8 }}>
                 <SurahPicker value={s} onChange={(x) => setSp({ s: String(x), a: '1' })} className="h-10 w-full" />
                 <Input className="h-10 rounded-xl bg-card text-center font-semibold" type="number" min={1} max={maxA} value={a} aria-label="From ayah" onChange={(e) => setSp({ s: String(s), a: e.target.value, to: String(Math.max(+e.target.value, to)) })} />
                 <Input className="h-10 rounded-xl bg-card text-center font-semibold" type="number" min={a} max={Math.min(maxA, a + 9)} value={to} aria-label="To ayah" onChange={(e) => setSp({ s: String(s), a: String(a), to: e.target.value })} />
@@ -164,7 +172,8 @@ export function Cards() {
             </div>
             <div className="field">
               <span className="lbl">Meaning</span>
-              <Choice label="Meaning" value={tr} onChange={setTr} options={[['bn', 'বাংলা'], ['en', 'English'], ['both', 'Both'], ['none', 'Arabic only']]} />
+              <Choice label="Meaning" value={tr} onChange={setTr} options={[['bn', 'বাংলা'], ['en', langName(edition(two)?.lang ?? 'en')], ['both', 'Both'], ['none', 'Arabic only']]} />
+              {tr !== 'none' && <SearchIn value={tr === 'bn' ? one : two} onChange={(v) => (edition(v)?.lang === 'bn' ? (setOne(v), setTr(tr === 'both' ? 'both' : 'bn')) : (setTwo(v), setTr(tr === 'both' ? 'both' : 'en')))} className="mt-2 h-10! w-full rounded-xl bg-card font-semibold" />}
             </div>
             <div className="field">
               <span className="lbl">Size</span>

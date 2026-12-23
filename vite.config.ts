@@ -29,12 +29,13 @@ export default defineConfig({
         // empty app shell written by scripts/prerender.mjs; every page opens from it when offline
         navigateFallback: '/app',
         additionalManifestEntries: [{ url: '/app', revision: String(Date.now()) }],
-        navigateFallbackDenylist: [/^\/sitemap/, /^\/robots/],
+        navigateFallbackDenylist: [/^\/sitemap/, /^\/robots/, /^\/data\//],
         globPatterns: ['**/*.{js,css,svg,png,webmanifest}', '**/*{amiri,manrope,cormorant,hind-siliguri-bengali,noto-serif-bengali-bengali}*.woff2'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [
-          { urlPattern: /^https:\/\/api\.alquran\.cloud\//, handler: 'StaleWhileRevalidate', options: { cacheName: 'quran-api', expiration: { maxEntries: 600 } } },
-          { urlPattern: /^https:\/\/cdn\.islamic\.network\//, handler: 'CacheFirst', options: { cacheName: 'recitation', rangeRequests: true, cacheableResponse: { statuses: [0, 200] }, expiration: { maxEntries: 400, maxAgeSeconds: 7776000 } } },
+          // Quran text and downloaded recitation are saved by the app itself (src/lib/quran.ts, src/lib/offline.ts)
+          { urlPattern: /^https:\/\/api\.alquran\.cloud\/v1\/search\//, handler: 'NetworkFirst', options: { cacheName: 'search', expiration: { maxEntries: 60 } } },
+          { urlPattern: /\/assets\/.*\.woff2$/, handler: 'CacheFirst', options: { cacheName: 'fonts', expiration: { maxEntries: 60 } } },
         ],
       },
     }),

@@ -14,14 +14,20 @@ import '@fontsource/hind-siliguri/400.css'
 import '@fontsource/hind-siliguri/600.css'
 import '@fontsource/noto-serif-bengali/400.css'
 import '@fontsource/noto-serif-bengali/500.css'
+import '@fontsource/scheherazade-new/arabic-400.css'
+import '@fontsource/noto-naskh-arabic/arabic-400.css'
+import '@fontsource/lateef/arabic-400.css'
+import '@fontsource/harmattan/arabic-400.css'
 import './styles.css'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App'
+import { initOffline } from './lib/offline'
 // @ts-expect-error plain JS module
 import { installTextures, bakeTextures } from './cards/engine.js'
 
 // when a new version is deployed, switch to it by itself instead of needing a manual refresh
 registerSW({ immediate: true })
+initOffline()
 installTextures()
 bakeTextures()
 createRoot(document.getElementById('root')!).render(

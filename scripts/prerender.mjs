@@ -4,6 +4,7 @@
 // Also writes sitemap.xml and robots.txt.
 import fs from 'node:fs'
 import path from 'node:path'
+import { STAR } from '../src/components/loader-star.js'
 
 const SITE = 'https://al-quran-dev.vercel.app'
 const DIST = 'dist'
@@ -15,6 +16,13 @@ fs.mkdirSync(CACHE, { recursive: true })
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d])
 const clean = (s) => s.replace(/^سُورَةُ\s*/, '')
+
+/** Same rule as stripBismillah in src/lib/quran.ts: the app draws the Bismillah above the surah. */
+const noBismillah = (s, n, t) => {
+  if (n !== 1 || s === 1 || s === 9) return t
+  const w = t.replace(/^\uFEFF/, '').split(' ')
+  return w.length > 4 && w[0].replace(/[^بسم]/g, '') === 'بسم' ? w.slice(4).join(' ') : t
+}
 
 async function getJson(key, url) {
   const f = path.join(CACHE, key + '.json')
@@ -51,7 +59,7 @@ function page(route, { title, description, body, ld }) {
 }
 
 // empty shell used by the service worker, so offline pages don't flash the home page's text
-fs.writeFileSync(path.join(DIST, 'app.html'), template.replace('<!--seo-->', '<meta name="robots" content="noindex" />').replace('<!--app-->', '<p style="text-align:center;padding-top:38vh;font-family:system-ui;opacity:.6">Loading…</p>'))
+fs.writeFileSync(path.join(DIST, 'app.html'), template.replace('<!--seo-->', '<meta name="robots" content="noindex" />').replace('<!--app-->', `<div class="ld" style="padding-top:26vh"><span class="starbox">${STAR}</span></div>`))
 
 const crumbs = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + item })) })
 const nav = `<nav><a href="/">Home</a> · <a href="/cards">Ayah cards</a> · <a href="/search">Search</a></nav>`
@@ -74,8 +82,7 @@ for (const s of META.surahs) {
   const [A, B, E] = d
   const verses = A.ayahs
     .map((a, i) => {
-      let t = a.text
-      if (a.numberInSurah === 1 && s.n !== 1 && t.replace(/^\uFEFF/, '').startsWith('بِسْمِ')) t = t.replace(/^\uFEFF/, '').split(' ').slice(4).join(' ')
+      const t = noBismillah(s.n, a.numberInSurah, a.text)
       return `<article id="${a.numberInSurah}"><p lang="ar" dir="rtl">${esc(t)} ﴿${ar(a.numberInSurah)}﴾</p><p lang="bn">${esc(B.ayahs[i].text)}</p><p lang="en">${esc(E.ayahs[i].text)}</p></article>`
     })
     .join('')
@@ -127,13 +134,28 @@ page('/search', {
 })
 routes.push(['/search', '0.5', 'monthly'])
 
+page('/about', {
+  title: 'About this app and credits | Al-Quran',
+  description: 'Who made this Quran app, and thanks to Al Quran Cloud, Islamic Network, Tanzil and EveryAyah for the text and recitations.',
+  body: `${nav}<h1>Made for the love of the Quran</h1><p>Free, with no ads and no account. Made by <a href="https://my-portfolio-seven-delta-60.vercel.app/">Md. Latiful Kabir</a>.</p><p>Text, translations, tafsirs and recitations come from the free API of <a href="https://alquran.cloud/api">Al Quran Cloud</a> by <a href="https://islamic.network">Islamic Network</a>. Quran text by <a href="https://tanzil.net">Tanzil</a>, downloadable recitation by <a href="https://everyayah.com">EveryAyah</a>.</p>`,
+  ld: [crumbs([['Home', '/'], ['About', '/about']])],
+})
+routes.push(['/about', '0.4', 'monthly'])
+
+// whole surahs in the three editions almost everyone reads, so opening one never waits for the API
+fs.mkdirSync(path.join(DIST, 'data/surah'), { recursive: true })
+for (const s of META.surahs) {
+  const d = await getJson(`surah-${s.n}`)
+  if (d.length !== 3 || d.some((e) => e.ayahs.length !== s.ayahs)) throw new Error(`surah ${s.n} is incomplete`)
+  fs.writeFileSync(path.join(DIST, 'data/surah', `${s.n}.json`), JSON.stringify(Object.fromEntries(d.map((e) => [e.edition.identifier, e.ayahs.map((a) => a.text)]))))
+}
+
 // mushaf pages: one small file each, so the app never waits on (or gets refused by) alquran.cloud
 const mushaf = Array.from({ length: 604 }, () => [])
 for (const s of META.surahs) {
   const [A, B, E] = await getJson(`surah-${s.n}`)
   A.ayahs.forEach((a, i) => {
-    let t = a.text
-    if (a.numberInSurah === 1 && s.n !== 1 && t.replace(/^\uFEFF/, '').startsWith('بِسْمِ')) t = t.replace(/^\uFEFF/, '').split(' ').slice(4).join(' ')
+    const t = noBismillah(s.n, a.numberInSurah, a.text)
     mushaf[a.page - 1].push({ s: s.n, n: a.numberInSurah, g: a.number, ar: t, tr: { 'bn.bengali': B.ayahs[i].text, 'en.sahih': E.ayahs[i].text }, page: a.page, juz: a.juz, sajda: !!a.sajda })
   })
 }

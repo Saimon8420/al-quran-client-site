@@ -3,9 +3,13 @@ import { Link, useNavigate, useParams, useLocation } from 'react-router'
 import { Icon } from '@/components/Icon'
 import { Stitch } from '@/components/Stitch'
 import { SurahPicker } from '@/components/SurahPicker'
-import { Slider } from '@/components/ui/slider'
-import { Choice, MultiChoice } from '@/components/Choice'
-import { SURAHS, TRANSLATIONS, JUZ_START, loadSurah, loadSection, rukusOf, pageOf, arNum, type Ayah } from '@/lib/quran'
+import { Choice } from '@/components/Choice'
+import { Loader } from '@/components/Loader'
+import { Arabic, ArabicBlock, TajweedKey } from '@/components/Arabic'
+import { ReadingSettings, SettingsSheet } from '@/components/ReadingSettings'
+import { SURAHS, ayahAt, loadRange, loadSurah, loadSection, rukusOf, pageOf, sectionCount, sectionRange, arNum, type Ayah } from '@/lib/quran'
+import { edition, editionName, isWordStyle, reciterName, scriptName } from '@/lib/editions'
+import { useWide } from '@/lib/useWide'
 import { useStore, markRead, toggleBookmark, setSettings } from '@/lib/store'
 import { player, usePlayer } from '@/lib/player'
 import { useSeo } from '@/lib/seo'
@@ -16,20 +20,26 @@ export function SurahPage() {
   useSeo(`Surah ${s.en} (${s.ar}) — ${s.meaning} · Bangla & English | Al-Quran`, `Read Surah ${s.en} (${s.meaning}), ${s.ayahs} ayahs, ${s.type === 'Meccan' ? 'Makki' : 'Madani'}, with Bangla and English translation and recitation. Free, no ads, works offline.`)
   return <Reader kind="surah" n={n} />
 }
-export function JuzPage() {
-  const n = Math.min(30, Math.max(1, +(useParams().n ?? 1) || 1))
-  useSeo(`Juz ${n} (Para ${n}) — Bangla & English | Al-Quran`, `Read Juz ${n} (Para ${n}) of the Quran with Bangla and English translation and recitation. Free, no ads, works offline.`)
-  return <Reader kind="juz" n={n} />
+type Part = 'juz' | 'hizb' | 'manzil' | 'ruku'
+/** A hizb is read a quarter at a time, the way the mushaf marks it. */
+const partName = (kind: Part, n: number) =>
+  kind === 'juz' ? `Juz ${n}` : kind === 'manzil' ? `Manzil ${n}` : kind === 'ruku' ? `Ruku ${n}` : `Hizb ${Math.ceil(n / 4)}${['', ', second quarter', ', third quarter', ', last quarter'][(n - 1) % 4]}`
+export function PartPage({ kind }: { kind: Part }) {
+  const n = Math.min(sectionCount(kind), Math.max(1, +(useParams().n ?? 1) || 1))
+  const name = kind === 'juz' ? `Juz ${n} (Para ${n})` : partName(kind, n)
+  useSeo(`${name} — Bangla & English | Al-Quran`, `Read ${name} of the Quran with Bangla and English translation and recitation. Free, no ads, works offline.`)
+  return <Reader kind={kind} n={n} />
 }
 
-function Reader({ kind, n }: { kind: 'surah' | 'juz'; n: number }) {
-  const eds = useStore((s) => s.settings.translations)
-  const reciter = useStore((s) => s.settings.reciter)
+function Reader({ kind, n }: { kind: 'surah' | Part; n: number }) {
+  const { translations, translit, tafsir, script, reciter, fullReciter, panel } = useStore((s) => s.settings)
+  const eds = useMemo(() => [...(translit ? [translit] : []), ...translations, ...(tafsir ? [tafsir] : [])], [translit, translations, tafsir])
+  const wide = useWide()
   const bookmarks = useStore((s) => s.bookmarks)
-  const [ayahs, setAyahs] = useState<Ayah[] | null>(null)
+  const [got, setGot] = useState<{ kind: string; n: number; script: string; eds: string[]; ayahs: Ayah[] } | null>(null)
   const [err, setErr] = useState('')
   const [mode, setMode] = useState<'verse' | 'reading'>('verse')
-  const [showTr, setShowTr] = useState(false)
+  const [sheet, setSheet] = useState(false)
   const [reload, setReload] = useState(0)
   const { hash } = useLocation()
   const nav = useNavigate()
@@ -38,19 +48,26 @@ function Reader({ kind, n }: { kind: 'surah' | 'juz'; n: number }) {
 
   useEffect(() => {
     let live = true
-    setAyahs(null)
     setErr('')
-    ;(kind === 'surah' ? loadSurah(n, eds) : loadSection('juz', n, eds))
-      .then((a) => live && setAyahs(a))
+    ;(kind === 'surah' ? loadSurah(n, eds, script) : loadSection(kind, n, eds, script))
+      .then((ayahs) => live && setGot({ kind, n, script, eds, ayahs }))
       .catch((e) => live && setErr(e.message || 'Could not load.'))
     return () => {
       live = false
     }
-  }, [kind, n, eds, reload])
+  }, [kind, n, eds, script, reload])
+  // while a new translation loads, the text already on screen stays
+  const here = got?.kind === kind && got.n === n ? got : null
+  const ayahs = here?.ayahs ?? null
+  const updating = !!here && !err && (here.script !== script || here.eds !== eds)
+  const shown = here?.script ?? script
 
   // jump to #ayah after load
+  const jumped = useRef('')
   useEffect(() => {
-    if (!ayahs || !hash) return
+    const at = `${kind}-${n}${hash}`
+    if (!ayahs || !hash || jumped.current === at) return
+    jumped.current = at
     const el = document.getElementById(`a${kind === 'surah' ? `${n}-` : ''}${hash.slice(1)}`) ?? document.getElementById(`a${hash.slice(1)}`)
     el?.scrollIntoView({ block: 'center' })
   }, [ayahs, hash, kind, n])
@@ -91,20 +108,22 @@ function Reader({ kind, n }: { kind: 'surah' | 'juz'; n: number }) {
   const lastRead = useStore((st) => st.last)
   const readUpTo = s && lastRead?.s === s.n ? lastRead.a : 0
 
-  const prev = kind === 'surah' ? (n > 1 ? `/surah/${n - 1}` : null) : n > 1 ? `/juz/${n - 1}` : null
-  const next = kind === 'surah' ? (n < 114 ? `/surah/${n + 1}` : null) : n < 30 ? `/juz/${n + 1}` : null
-  const firstPage = s ? pageOf(s.n, 1) : pageOf(...JUZ_START[n - 1])
+  const prev = n > 1 ? `/${kind}/${n - 1}` : null
+  const next = n < (kind === 'surah' ? 114 : sectionCount(kind)) ? `/${kind}/${n + 1}` : null
+  const [startS, startA] = kind === 'surah' ? [n, 1] : ayahAt(sectionRange(kind, n)[0])
+  const firstPage = pageOf(startS, startA)
+  const label = kind === 'surah' ? '' : partName(kind, n)
+  const full = kind === 'surah' ? fullReciter : null
 
   return (
-    <>
+    <div className={wide && panel ? 'rd open' : 'rd'}>
+    <div className="rd-main">
       <div className="topbar">
-        <SurahPicker value={kind === 'surah' ? n : undefined} label={kind === 'juz' ? `Juz ${n}` : undefined} onChange={(x) => nav(`/surah/${x}`)} className="h-10 w-[210px]" />
+        <SurahPicker value={kind === 'surah' ? n : undefined} label={label || undefined} onChange={(x) => nav(`/surah/${x}`)} className="h-10 w-[210px]" />
         <span className="sp" />
         <Choice label="View" value={mode} onChange={(v) => (v === 'mushaf' ? nav(`/page/${firstPage}`) : setMode(v as 'verse' | 'reading'))} options={[['verse', 'Verse'], ['reading', 'Reading'], ['mushaf', 'Mushaf']]} />
-        <button className="ib" onClick={() => setShowTr(!showTr)} aria-label="Translations and text size"><Icon name="aa" /></button>
+        <button className="ib" onClick={() => (wide ? setSettings({ panel: !panel }) : setSheet(true))} aria-label="Reading settings" aria-expanded={wide ? panel : sheet}><Icon name="aa" /></button>
       </div>
-
-      {showTr && <ReaderSettings onClose={() => setShowTr(false)} />}
 
       <Stitch className="panel surahhead">
         {s ? (
@@ -124,14 +143,15 @@ function Reader({ kind, n }: { kind: 'surah' | 'juz'; n: number }) {
           </>
         ) : (
           <>
-            <h1 className="disp" style={{ fontSize: 30, margin: 0 }}>Juz {n}</h1>
-            <div className="sub">Para {n} · starts at {SURAHS[JUZ_START[n - 1][0] - 1].en} {JUZ_START[n - 1][0]}:{JUZ_START[n - 1][1]}</div>
+            <h1 className="disp" style={{ fontSize: 30, margin: 0 }}>{label}</h1>
+            <div className="sub">{kind === 'juz' ? `Para ${n}, starts` : 'Starts'} at {SURAHS[startS - 1].en} {startS}:{startA}, page {firstPage}</div>
           </>
         )}
         <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 14, flexWrap: 'wrap' }}>
-          <button className="btn red sm" disabled={!queue.length} onClick={() => player.play(queue, 0, reciter)}>
-            <Icon name="play" fill size={16} /> Play {kind}
+          <button className="btn red sm" disabled={!queue.length} onClick={() => (full ? player.playFull(n, full) : player.play(queue, 0, reciter))}>
+            <Icon name="play" fill size={16} /> Play {kind === 'hizb' ? 'quarter' : kind}
           </button>
+          <span className="sub" style={{ alignSelf: 'center', margin: 0 }}>{reciterName(full ?? reciter)}</span>
         </div>
       </Stitch>
 
@@ -141,24 +161,25 @@ function Reader({ kind, n }: { kind: 'surah' | 'juz'; n: number }) {
           <button className="btn" onClick={() => setReload(reload + 1)}>Try again</button>
         </div>
       ) : !ayahs ? (
-        <div style={{ display: 'grid', gap: 12, marginTop: 16 }}>
-          {[0, 1, 2].map((i) => <div key={i} className="skel" style={{ height: 120 }} />)}
-        </div>
-      ) : mode === 'reading' ? (
-        <div className="q reading">
+        <Loader lines text={`Opening ${s ? s.en : label}`} />
+      ) : mode === 'reading' && !isWordStyle(shown) ? (
+        <div className="q reading" aria-busy={updating}>
+          {shown === 'quran-tajweed' && <TajweedKey />}
           {ayahs.map((a) => (
             <span key={a.g}>
-              {a.n === 1 && a.s !== 1 && a.s !== 9 && kind === 'juz' && <span style={{ display: 'block', textAlign: 'center' }}>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span>}
-              <span id={`a${a.s}-${a.n}`} data-k={`${a.s}-${a.n}-${a.page}`} className={cur?.g === a.g ? 'on' : ''}>{a.ar}</span> <span className="mk">{arNum(a.n)}</span>{' '}
+              {a.n === 1 && a.s !== 1 && a.s !== 9 && kind !== 'surah' && <span style={{ display: 'block', textAlign: 'center' }}>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span>}
+              <span id={`a${a.s}-${a.n}`} data-k={`${a.s}-${a.n}-${a.page}`} className={cur?.g === a.g ? 'on' : ''}><Arabic style={shown} text={a.ar} /></span> <span className="mk">{arNum(a.n)}</span>{' '}
             </span>
           ))}
         </div>
       ) : (
-        <div style={{ marginTop: 6 }}>
+        <div style={{ marginTop: 6 }} aria-busy={updating}>
+          {mode === 'reading' && <p className="rs-hint" style={{ textAlign: 'center' }}>{scriptName(shown)} shows a meaning under each word, so it stays in verse view.</p>}
+          {shown === 'quran-tajweed' && <TajweedKey />}
           {s && s.n !== 1 && s.n !== 9 && <div className="q bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>}
           {ayahs.map((a, i) => (
             <article key={a.g} id={`a${a.s}-${a.n}`} data-k={`${a.s}-${a.n}-${a.page}`} className={`v${cur?.g === a.g ? ' on' : ''}`}>
-              {kind === 'juz' && a.n === 1 && (
+              {kind !== 'surah' && a.n === 1 && (
                 <div className="disp" style={{ fontSize: 20, margin: '10px 0 4px', color: 'var(--red)' }}>{SURAHS[a.s - 1].n}. {SURAHS[a.s - 1].en}</div>
               )}
               <div className="vhead">
@@ -170,15 +191,8 @@ function Reader({ kind, n }: { kind: 'surah' | 'juz'; n: number }) {
                 <button className="ib" aria-label="Copy ayah with source" onClick={() => copy(a)}><Icon name="copy" size={18} /></button>
                 <Link className="ib" aria-label="Make an ayah card" to={`/cards?s=${a.s}&a=${a.n}`}><Icon name="card" size={18} /></Link>
               </div>
-              <div className="q ar">{a.ar} <span className="mk">{arNum(a.n)}</span></div>
-              {eds.map((e) =>
-                a.tr[e] ? (
-                  <div key={e} className={`tr${e.startsWith('bn') ? ' bnt' : ''}`} dir={e.startsWith('ur') ? 'rtl' : undefined}>
-                    {eds.length > 1 && <small>{TRANSLATIONS.find((t) => t.id === e)?.label}</small>}
-                    {a.tr[e]}
-                  </div>
-                ) : null,
-              )}
+              <ArabicBlock style={shown} text={a.ar} mark={<span className="mk">{arNum(a.n)}</span>} />
+              {(here?.eds ?? []).map((e) => <Meaning key={e} id={e} text={a.tr[e]} many={(here?.eds.length ?? 0) > 1} />)}
               {a.sajda && <div className="sajdanote">۩ Sajda — a place of prostration</div>}
             </article>
           ))}
@@ -189,33 +203,31 @@ function Reader({ kind, n }: { kind: 'surah' | 'juz'; n: number }) {
         {prev ? <Link className="btn ghost" to={prev}><Icon name="back" /> Previous</Link> : <span />}
         {next ? <Link className="btn ghost" to={next}>Next <Icon name="fwd" /></Link> : <span />}
       </div>
-    </>
-  )
-}
-
-function copy(a: Ayah) {
-  const tr = Object.values(a.tr)[0] ?? ''
-  const text = `${a.ar}\n\n${tr}\n\n— ${SURAHS[a.s - 1].en} ${a.s}:${a.n}`
-  navigator.clipboard?.writeText(text).catch(() => {})
-}
-
-export function ReaderSettings({ onClose }: { onClose: () => void }) {
-  const st = useStore((s) => s.settings)
-  return (
-    <div className="panel" style={{ marginBottom: 14 }}>
-      <div style={{ display: 'flex', alignItems: 'center' }}>
-        <span className="lbl">Translations — up to 4, in this order</span>
-        <span className="sp" />
-        <button className="ib" onClick={onClose} aria-label="Close"><Icon name="x" /></button>
-      </div>
-      <div style={{ marginTop: 8 }}>
-        <MultiChoice label="Translations" value={st.translations} onChange={(v) => setSettings({ translations: v.slice(-4) })} options={TRANSLATIONS.map((t) => [t.id, t.label] as [string, string])} />
-      </div>
-      <label className="lbl" style={{ display: 'block', marginTop: 16 }}>Arabic size</label>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <Slider min={22} max={46} step={1} value={[st.arabicSize]} onValueChange={([v]) => setSettings({ arabicSize: v })} className="flex-1" aria-label="Arabic size" />
-        <span className="q" style={{ fontSize: st.arabicSize }}>بِسْمِ</span>
-      </div>
+    </div>
+    {wide ? panel && <aside className="rd-side" aria-label="Reading settings"><ReadingSettings onClose={() => setSettings({ panel: false })} /></aside> : <SettingsSheet open={sheet} onClose={() => setSheet(false)} />}
+    {updating && <div className="rd-wait" role="status">Loading your choice…</div>}
     </div>
   )
+}
+
+/** One translation, transliteration or tafsir under an ayah. */
+function Meaning({ id, text, many }: { id: string; text: string; many: boolean }) {
+  const e = edition(id)
+  const [open, setOpen] = useState(false)
+  if (!e || !text) return null
+  const long = e.type === 'tafsir' && text.length > 330
+  return (
+    <div className={`tr${e.lang === 'bn' ? ' bnt' : ''}`} dir={e.rtl ? 'rtl' : undefined} lang={e.lang}>
+      {(many || e.type !== 'translation') && <small dir="ltr">{editionName(e)}</small>}
+      <div className={long && !open ? 'clip' : undefined}>{text}</div>
+      {long && <button className="more" dir="ltr" onClick={() => setOpen(!open)}>{open ? 'Show less' : 'Read full tafsir'}</button>}
+    </div>
+  )
+}
+
+async function copy(a: Ayah) {
+  // always the plain Uthmani text, whatever style is on screen
+  const [plain] = await loadRange(a.s, a.n, a.n, []).catch(() => [])
+  const tr = Object.entries(a.tr).find(([e, t]) => t && edition(e)?.type === 'translation')?.[1] ?? ''
+  navigator.clipboard?.writeText([plain?.ar ?? a.ar, tr, `— ${SURAHS[a.s - 1].en} ${a.s}:${a.n}`].filter(Boolean).join('\n\n')).catch(() => {})
 }

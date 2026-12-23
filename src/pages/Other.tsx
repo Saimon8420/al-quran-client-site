@@ -3,24 +3,25 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Icon } from '@/components/Icon'
 import { Stitch } from '@/components/Stitch'
 import { Input } from '@/components/ui/input'
-import { Choice } from '@/components/Choice'
-import { About } from '@/components/About'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { SmallLoader } from '@/components/Loader'
+import { SearchIn } from '@/components/SearchIn'
+import { SettingsSheet } from '@/components/ReadingSettings'
+import { edition, editionForWord, editionName, reciterName, scriptName } from '@/lib/editions'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { SURAHS, JUZ_START, search, parseQuery, pageOf, RECITERS, type Hit } from '@/lib/quran'
+import { SURAHS, JUZ_START, search, parseQuery, pageOf, type Hit } from '@/lib/quran'
 import { useStore, setSettings, toggleBookmark, update, streak } from '@/lib/store'
-import { ReaderSettings } from './Reader'
 import { useSeo } from '@/lib/seo'
 
 export function SearchPage() {
   const [sp, setSp] = useSearchParams()
   const q = sp.get('q') ?? ''
-  const [ed, setEd] = useState('en.sahih')
+  const mine = useStore((s) => s.settings.translations)
+  const ed = sp.get('in') && edition(sp.get('in')!) ? sp.get('in')! : editionForWord(q, mine)
   const [hits, setHits] = useState<Hit[] | null>(null)
   const [err, setErr] = useState('')
   const nav = useNavigate()
-  useSeo(q ? `“${q}” in the Quran | Al-Quran` : 'Search the Quran | Al-Quran', 'Search every ayah of the Quran by word in English or Bangla, or jump to a surah or ayah like 2:255.')
+  useSeo(q ? `“${q}” in the Quran | Al-Quran` : 'Search the Quran | Al-Quran', 'Search every ayah of the Quran by word in 48 languages, or jump to a surah or ayah like 2:255.')
   const direct = q ? parseQuery(q) : null
   const surahHits = q.length > 1 ? SURAHS.filter((s) => `${s.en} ${s.meaning}`.toLowerCase().includes(q.toLowerCase())).slice(0, 6) : []
   useEffect(() => {
@@ -40,11 +41,11 @@ export function SearchPage() {
   return (
     <>
       <h1 className="h1" style={{ marginBottom: 12 }}>Search</h1>
-      <form onSubmit={(e) => (e.preventDefault(), setSp({ q: (e.currentTarget.elements.namedItem('q') as HTMLInputElement).value }))} style={{ position: 'relative' }} role="search">
+      <form onSubmit={(e) => (e.preventDefault(), setSp({ q: (e.currentTarget.elements.namedItem('q') as HTMLInputElement).value, ...(sp.get('in') ? { in: ed } : {}) }))} style={{ position: 'relative' }} role="search">
         <span style={{ position: 'absolute', left: 16, top: 16, color: 'var(--ink3)' }}><Icon name="search" /></span>
         <Input name="q" className="h-[52px] rounded-2xl bg-card pl-12 text-[15.5px] border-[var(--indigo)] border-[1.5px]" defaultValue={q} key={q} placeholder="mercy, ধৈর্য, Al-Kahf, 2:255" aria-label="Search the Quran" autoFocus />
       </form>
-      <Choice label="Search in" value={ed} onChange={setEd} options={[['en.sahih', 'English'], ['bn.bengali', 'বাংলা']]} className="my-3 inline-flex" />
+      <SearchIn value={ed} onChange={(v) => setSp({ q, in: v })} className="my-3 h-11! w-[280px] max-w-full rounded-xl bg-card font-semibold" />
       {direct?.a && (
         <button className="btn" onClick={() => nav(`/surah/${direct.s}#${direct.a}`)}>Go to {SURAHS[direct.s - 1].en} {direct.s}:{direct.a}</button>
       )}
@@ -56,12 +57,12 @@ export function SearchPage() {
         </div>
       )}
       {err && <p>{err}</p>}
-      {q && !direct?.a && hits === null && !err && q.length > 1 && !/^\d/.test(q) && <div className="skel" style={{ height: 90 }} />}
-      {hits && <p className="muted" style={{ fontSize: 13 }}>{hits.length ? `${hits.length} ayahs` : 'No ayahs match that word. Try another spelling or switch language.'}</p>}
+      {q && !direct?.a && hits === null && !err && q.length > 1 && !/^\d/.test(q) && <SmallLoader text="Searching" />}
+      {hits && <p className="muted" style={{ fontSize: 13 }}>{hits.length ? `${hits.length} ayahs` : 'No ayahs match that word. Try another spelling, or choose another translation above.'}</p>}
       {hits?.slice(0, 200).map((h) => (
         <Link key={`${h.s}-${h.n}`} to={`/surah/${h.s}#${h.n}`} style={{ display: 'block', padding: '12px 0', borderBottom: '1px dashed var(--rule)' }}>
           <b style={{ color: 'var(--red)', fontSize: 12.5 }}>{SURAHS[h.s - 1].en} {h.s}:{h.n}</b>
-          <p className={ed.startsWith('bn') ? 'bns' : ''} style={{ margin: '4px 0 0', lineHeight: 1.6 }}>{hl(h.text)}</p>
+          <p className={ed === 'quran-simple-clean' ? 'q' : ed.startsWith('bn') ? 'bns' : ''} dir={edition(ed)?.rtl ? 'rtl' : undefined} style={{ margin: '4px 0 0', lineHeight: 1.6 }}>{hl(h.text)}</p>
         </Link>
       ))}
     </>
@@ -141,22 +142,19 @@ export function MyQuran() {
         ))}
       </Stitch>
       <div className="panel" style={{ marginTop: 14 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <span className="lbl">Reciter</span>
-          <Select value={st.settings.reciter} onValueChange={(v) => setSettings({ reciter: v })}>
-            <SelectTrigger className="h-10 w-[230px] rounded-xl bg-card font-semibold" aria-label="Reciter"><SelectValue /></SelectTrigger>
-            <SelectContent>{RECITERS.map((r) => <SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>)}</SelectContent>
-          </Select>
-          <span className="sp" />
-          <Button variant="outline" className="h-10 rounded-xl bg-card font-bold" onClick={() => setSettings({ theme: st.settings.theme === 'dark' ? 'light' : 'dark' })}>
+        <span className="lbl">Reading settings</span>
+        <p style={{ margin: '6px 0 12px', fontSize: 14, lineHeight: 1.6 }}>
+          {scriptName(st.settings.script)} text in {st.settings.font}. {st.settings.translations.length ? st.settings.translations.map((e) => editionName(edition(e)!)).join(', ') : 'Arabic only'}. Reciter: {reciterName(st.settings.fullReciter ?? st.settings.reciter)}.
+        </p>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <Button variant="outline" className="h-11 rounded-xl bg-card font-bold" onClick={() => setShowSet(true)}><Icon name="aa" size={16} /> Change</Button>
+          <Button variant="outline" className="h-11 rounded-xl bg-card font-bold" onClick={() => setSettings({ theme: st.settings.theme === 'dark' ? 'light' : 'dark' })}>
             <Icon name={st.settings.theme === 'dark' ? 'sun' : 'moon'} size={16} /> {st.settings.theme === 'dark' ? 'Light' : 'Dark'} mode
           </Button>
-          <Button variant="outline" className="h-10 rounded-xl bg-card font-bold" onClick={() => setShowSet(!showSet)}><Icon name="aa" size={16} /> Translations & text size</Button>
         </div>
-        {showSet && <div style={{ marginTop: 12 }}><ReaderSettings onClose={() => setShowSet(false)} /></div>}
+        <SettingsSheet open={showSet} onClose={() => setShowSet(false)} />
       </div>
-      <p className="muted" style={{ fontSize: 12.5, marginTop: 14 }}>Everything here is saved only in this browser. Nothing is uploaded.</p>
-      <div className="phone-only"><About /></div>
+      <p className="muted" style={{ fontSize: 13, marginTop: 14 }}>Everything here is saved only in this browser. To move it to another device, <Link to="/downloads#backup" style={{ textDecoration: 'underline' }}>save a backup file</Link>.</p>
     </>
   )
 }

@@ -1,8 +1,10 @@
 // Recitation player: follows along ayah by ayah, with practice controls
 // (loop a range, repeat each ayah, speed, and a "my turn" pause after each ayah).
 import { useSyncExternalStore } from 'react'
-import { audioUrl } from './quran'
+import { ayahAudio, canSave, saveUrl, surahAudio } from './editions'
+import { isSaved, savedAudio } from './offline'
 
+/** One ayah, or a whole surah in one recording (n and g are 0). */
 export type Track = { s: number; n: number; g: number }
 type P = {
   queue: Track[]
@@ -15,8 +17,10 @@ type P = {
   myTurn: boolean // pause after each ayah for the listener to repeat
   waiting: boolean // in "my turn" gap
   rep: number
+  full: boolean // whole surahs, one recording each
+  err: string
 }
-let p: P = { queue: [], i: 0, playing: false, reciter: 'ar.alafasy', repeatEach: 1, loopRange: false, speed: 1, myTurn: false, waiting: false, rep: 0 }
+let p: P = { queue: [], i: 0, playing: false, reciter: 'ar.alafasy', repeatEach: 1, loopRange: false, speed: 1, myTurn: false, waiting: false, rep: 0, full: false, err: '' }
 const subs = new Set<() => void>()
 const emit = () => subs.forEach((f) => f())
 const setP = (x: Partial<P>) => ((p = { ...p, ...x }), emit())
@@ -29,25 +33,54 @@ export const usePlayer = () =>
 
 let audio: HTMLAudioElement | null = null
 let gap: ReturnType<typeof setTimeout> | undefined
+let blob = '' // object URL of a saved file, released when the next one starts
+let spare = '' // second address for the same recording, tried once if the first fails
+let turn = 0 // guards against a slow disk read finishing after the listener moved on
 function el() {
   if (!audio) {
     audio = new Audio()
     audio.preload = 'auto'
     audio.onended = next
-    audio.onerror = () => setP({ playing: false })
+    audio.onerror = () => {
+      if (spare && audio) {
+        const u = spare
+        spare = ''
+        start(u)
+      } else setP({ playing: false, err: navigator.onLine ? 'This recording didn’t load' : 'You’re offline and this isn’t downloaded' })
+    }
   }
   return audio
 }
+/** The audio element, for the time slider of whole-surah recordings. */
+export const audioEl = el
+
+function start(url: string) {
+  const a = el()
+  a.src = url
+  a.playbackRate = p.speed
+  a.play().catch((e: Error) => e.name === 'NotAllowedError' && setP({ playing: false }))
+}
+const online = (t: Track) => (p.full ? surahAudio(p.reciter, t.s) : ayahAudio(p.reciter, t.g))
 function load() {
   const t = p.queue[p.i]
   if (!t) return
-  const a = el()
-  a.src = audioUrl(p.reciter, t.g)
-  a.playbackRate = p.speed
-  a.play().catch(() => setP({ playing: false }))
+  const me = ++turn
+  if (blob) URL.revokeObjectURL(blob)
+  blob = ''
+  if (p.err) setP({ err: '' })
+  spare = !p.full && canSave(p.reciter) ? saveUrl(p.reciter, t.s, t.n) : ''
+  if (!p.full && isSaved(p.reciter, t.s)) {
+    savedAudio(p.reciter, t.g).then((u) => {
+      if (me !== turn) return u && URL.revokeObjectURL(u)
+      blob = u ?? ''
+      start(u ?? online(t))
+    })
+    return
+  }
+  start(online(t))
   // warm the next file so the gap between ayahs is short
   const nx = p.queue[p.i + 1]
-  if (nx) fetch(audioUrl(p.reciter, nx.g), { mode: 'no-cors' }).catch(() => {})
+  if (nx && !p.full) fetch(online(nx), { mode: 'no-cors' }).catch(() => {})
 }
 function next() {
   const advance = () => {
@@ -66,7 +99,13 @@ function next() {
 export const player = {
   play(queue: Track[], start = 0, reciter?: string) {
     clearTimeout(gap)
-    setP({ queue, i: start, rep: 0, playing: true, waiting: false, ...(reciter ? { reciter } : {}) })
+    setP({ queue, i: start, rep: 0, playing: true, waiting: false, full: false, err: '', ...(reciter ? { reciter } : {}) })
+    load()
+  },
+  /** Whole surahs, one recording each, from this one to the end of the Quran. */
+  playFull(s: number, reciter: string) {
+    clearTimeout(gap)
+    setP({ queue: Array.from({ length: 115 - s }, (_, i) => ({ s: s + i, n: 0, g: 0 })), i: 0, rep: 0, playing: true, waiting: false, full: true, err: '', reciter, myTurn: false, loopRange: false, repeatEach: 1 })
     load()
   },
   toggle() {
@@ -77,7 +116,7 @@ export const player = {
       setP({ playing: false, waiting: false })
     } else if (p.queue.length) {
       setP({ playing: true })
-      if (a.src) a.play().catch(() => {})
+      if (a.src && !p.err) a.play().catch(() => {})
       else load()
     }
   },
@@ -89,8 +128,9 @@ export const player = {
   },
   stop() {
     clearTimeout(gap)
+    turn++
     audio?.pause()
-    setP({ queue: [], playing: false, waiting: false })
+    setP({ queue: [], playing: false, waiting: false, err: '' })
   },
   set(x: Partial<Pick<P, 'repeatEach' | 'loopRange' | 'speed' | 'myTurn' | 'reciter'>>) {
     setP(x)
