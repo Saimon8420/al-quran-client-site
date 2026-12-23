@@ -1,5 +1,5 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
-  "rewrites": [{ "source": "/((?!assets/|sitemap.xml|robots.txt|og.png|favicon.svg|icon-|manifest|sw.js|workbox-).*)", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/((?!assets/|sitemap.xml|robots.txt|og.png|favicon.svg|icon-|manifest|sw.js|workbox-).*)", "destination": "/app" }]
 }
