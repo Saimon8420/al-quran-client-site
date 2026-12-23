@@ -1,0 +1,254 @@
+@import "tailwindcss";
+@import "./cards/cards.css";
+
+@custom-variant dark (&:is(.dark *));
+/* shadcn tokens mapped onto the Kantha palette */
+@theme inline {
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-card: var(--card);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--red);
+  --color-primary-foreground: #fff;
+  --color-secondary: var(--paper2);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--paper2);
+  --color-muted-foreground: var(--ink3);
+  --color-accent: color-mix(in srgb, var(--red) 10%, var(--card));
+  --color-accent-foreground: var(--ink);
+  --color-destructive: #b3261e;
+  --color-border: var(--rule);
+  --color-input: var(--rule);
+  --color-ring: var(--red);
+  --radius-sm: 8px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 18px;
+  --font-sans: Manrope, 'Hind Siliguri', system-ui, sans-serif;
+}
+
+
+/* Kantha & Zellige — cotton paper, kantha stitching, zellige tiles, red ink seal */
+:root {
+  --paper: #f3ecdf; --paper2: #ece3d2; --card: #f8f3ea; --ink: #1d1a16; --ink2: #4e4639; --ink3: #7d7262; --rule: #d9cdb6;
+  --red: #b3261e; --indigo: #1f3a8a; --teal: #0f5c6e; --terra: #c4683a; --sun: #d9a441; --hl: #fff4d6;
+  --ar-size: 30px;
+  color-scheme: light;
+}
+.dark {
+  --paper: #15130f; --paper2: #221e17; --card: #1c1913; --ink: #efe7d6; --ink2: #c9bfa9; --ink3: #9b907c; --rule: #3a3326;
+  --red: #e0675c; --indigo: #8fa6f0; --teal: #5fb3c4; --hl: #3a3216;
+  color-scheme: dark;
+}
+html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink); font-family: Manrope, 'Hind Siliguri', system-ui, sans-serif; -webkit-font-smoothing: antialiased }
+@layer base {
+  * { box-sizing: border-box }
+  button, input, select { font: inherit; color: inherit }
+  button { cursor: pointer; background: none; border: 0 }
+  a { color: inherit; text-decoration: none }
+  :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; border-radius: 8px }
+}
+.q { font-family: 'Amiri Quran', Amiri, serif; direction: rtl }
+.bn { font-family: 'Hind Siliguri', sans-serif }
+.bns { font-family: 'Noto Serif Bengali', serif }
+.disp { font-family: Manrope, sans-serif; font-weight: 800; letter-spacing: -.02em }
+.muted { color: var(--ink3) }
+.i { width: 20px; height: 20px; flex: none }
+.sp { flex: 1 }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+
+/* shell */
+.shell { min-height: 100dvh; display: grid; grid-template-columns: 232px 1fr }
+.side { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 4px; padding: 22px 16px; background: var(--card); border-right: 1px solid var(--rule) }
+.brand { display: flex; align-items: center; gap: 10px; margin: 0 6px 18px }
+.brand b { font-family: Manrope, sans-serif; font-weight: 800; font-size: 19px; letter-spacing: -.02em }
+.seal { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 6px; background: var(--red); color: #f3ecdf; font: 700 20px Amiri, serif; box-shadow: inset 0 0 0 2px #f3ecdf55; flex: none }
+.nav { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; font-weight: 700; font-size: 14.5px; color: var(--ink2) }
+.nav:hover { background: var(--paper2) }
+.nav.on { background: color-mix(in srgb, var(--red) 9%, transparent); color: var(--red) }
+.main { min-width: 0; display: flex; flex-direction: column }
+.page { width: 100%; max-width: 1640px; margin: 0 auto; padding: 20px 28px 110px; flex: 1 }
+.tabbar { display: none }
+@media (max-width: 860px) {
+  .shell { grid-template-columns: 1fr }
+  .side { display: none }
+  .page { padding: 14px 14px 150px }
+  .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: calc(64px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--card); border-top: 1px solid var(--rule); justify-content: space-around; align-items: center }
+  .tabbar::before { content: ''; position: absolute; left: 14px; right: 14px; top: 4px; height: 2px; background: repeating-linear-gradient(90deg, var(--red) 0 5px, transparent 5px 10px); opacity: .35 }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: var(--ink3); min-width: 60px; padding: 6px 0 }
+  .tab.on { color: var(--red) }
+}
+.topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 18px }
+.h1 { font-family: Manrope, sans-serif; font-weight: 800; letter-spacing: -.025em; font-size: 26px; line-height: 1.1; margin: 0 }
+.h2 { font-family: Manrope, sans-serif; font-weight: 800; letter-spacing: -.02em; font-size: 20px; margin: 0 }
+.sub { color: var(--ink3); font-size: 14px; margin: 4px 0 0 }
+.lbl { font-size: 12.5px; font-weight: 800; color: var(--ink3) }
+
+/* controls */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 14px; font-weight: 800; font-size: 14px; background: var(--indigo); color: #fff; transition: transform .12s, filter .15s }
+.btn:hover { filter: brightness(1.08) } .btn:active { transform: scale(.98) }
+.btn.red { background: var(--red) }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--rule) }
+.btn.sm { min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: 11px }
+.ib { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--ink2) }
+.ib:hover { background: var(--paper2); color: var(--ink) }
+.input { height: 52px; width: 100%; border-radius: 16px; border: 0; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--indigo); padding: 0 16px 0 46px; font-size: 15.5px; outline: none }
+.panel { background: var(--card); border-radius: 20px; padding: 18px 20px }
+.stitch { position: relative }
+.stitch > svg.st { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible }
+.tilestrip { height: 12px; background: var(--zellige); background-size: 12px 12px }
+
+/* reader */
+.surahhead { text-align: center; padding: 18px 22px 22px; margin-bottom: 8px }
+.surahhead .nm { font-family: "Amiri Quran", Amiri, serif; font-size: 46px; line-height: 2.1; color: var(--red); margin: -8px 0 2px }
+.glance { display: flex; gap: 2px; direction: rtl; height: 12px; margin-top: 14px }
+.glance a { border-radius: 3px; background: var(--rule) }
+.glance a.d { background: var(--indigo) }
+.glance a:hover { background: var(--sun) }
+.bism { text-align: center; font-size: 30px; line-height: 2.4; margin: 6px 0 }
+.v { padding: 16px 14px; border-radius: 16px; scroll-margin-top: 80px }
+.v + .v::before { content: ''; position: absolute; left: 14px; right: 14px; top: 0; height: 1px; background: var(--rule) }
+.v { position: relative }
+.v.on { background: var(--hl); box-shadow: 0 0 0 1px color-mix(in srgb, var(--sun) 40%, transparent) }
+.v.on::before, .v.on + .v::before { display: none }
+.vhead { display: flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 800; color: var(--ink3) }
+.vhead .no { margin-right: auto }
+.vhead .ib { width: 36px; height: 36px }
+.v .ar { font-size: var(--ar-size); line-height: 2.2; text-align: right; margin: 4px 0 6px }
+.mk { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; font-size: .58em; line-height: 1; border-radius: 50%; box-shadow: 0 0 0 1.4px var(--red), 0 0 0 3px var(--paper), 0 0 0 4px color-mix(in srgb, var(--red) 35%, transparent); color: var(--red); font-family: Amiri, serif; font-weight: 700; vertical-align: .25em; margin: 0 .2em }
+.v .tr { font-size: 15.5px; line-height: 1.7; color: var(--ink2); margin-top: 6px }
+.v .tr.bnt { font-family: 'Noto Serif Bengali', serif; font-size: 16.5px }
+.v .tr small { display: block; font-size: 11px; font-weight: 800; color: var(--ink3); font-family: Manrope, sans-serif }
+.sajdanote { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--terra) }
+.reading { font-size: var(--ar-size); line-height: 2.3; text-align: justify; text-align-last: center; padding: 10px 6px }
+.reading .on { background: var(--hl); border-radius: 6px }
+
+/* mushaf */
+.mpage { background: #fbf6ec var(--grain); border-radius: 12px; padding: 18px 20px 14px; color: #1d1a16; max-width: 640px; margin: 0 auto }
+.dark .mpage { background: #1f1b14; color: var(--ink) }
+.mband { height: 34px; border-radius: 6px; background: var(--zellige); background-size: 34px 34px; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--teal); margin: 10px 0 }
+.mband span { background: #fbf6ec; padding: 1px 16px; border-radius: 6px; font: 700 16px Amiri, serif; color: var(--teal); box-shadow: 0 0 0 1.5px var(--teal) }
+.dark .mband span { background: #1f1b14 }
+.mtext { font-size: calc(var(--ar-size) * .82); line-height: 2.3; text-align: justify; text-align-last: center }
+.mfoot { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink3); font-weight: 700; padding-top: 8px }
+
+/* player */
+.player { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: 18px; width: min(760px, calc(100% - 24px)); border-radius: 20px; background: #1d1a16; color: #f3ecdf; padding: 10px 12px; box-shadow: 0 18px 40px -18px #000a }
+@media (max-width: 860px) { .player { bottom: calc(72px + env(safe-area-inset-bottom)) } }
+.prow { display: flex; align-items: center; gap: 10px }
+.pp { width: 46px; height: 46px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; flex: none }
+.player .ib { color: #f3ecdf; }
+.player .ib:hover { background: #ffffff1a }
+.pmeta { min-width: 0; flex: 1 }
+.pmeta b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.pmeta small { opacity: .7; font-size: 12px; white-space: nowrap }
+.popts { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 2px 2px; margin-top: 10px; border-top: 1px solid #ffffff22 }
+
+/* lists */
+.slist { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 8px }
+.srow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--card); position: relative; overflow: hidden }
+.srow:hover { box-shadow: inset 0 0 0 1.5px var(--indigo) }
+.srow .n { width: 36px; height: 36px; flex: none; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--teal); background: var(--zellige); background-size: 18px 18px; border-radius: 9px; box-shadow: inset 0 0 0 2px var(--teal) }
+.srow .n span { background: var(--card); border-radius: 50%; width: 23px; height: 23px; display: grid; place-items: center }
+.srow b { display: block; font-size: 15px }
+.srow small { color: var(--ink3); font-size: 12px }
+.srow .q { white-space: nowrap; margin-left: auto; font-size: 21px; line-height: 1.6 }
+.srow .rd { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--red) }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; margin: 26px 0 14px }
+.tabs button { padding: 12px 14px; font-weight: 800; font-size: 14px; color: var(--ink3); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap }
+.tabs button.on { color: var(--ink); border-color: var(--red) }
+.grid30 { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px }
+
+/* footer */
+.foot { border-top: 1px solid var(--rule); padding: 26px 32px 30px; font-size: 13.5px; color: var(--ink2); background: var(--card) }
+@media (max-width: 860px) { .foot { padding: 22px 16px 100px } }
+.foot .in { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 24px }
+@media (max-width: 700px) { .foot .in { grid-template-columns: 1fr } }
+.foot h3 { margin: 0 0 8px; font-size: 13px; color: var(--ink) }
+.foot a { display: block; padding: 3px 0; color: var(--ink2) }
+.foot a:hover { color: var(--red) }
+.foot .credit { max-width: 980px; margin: 18px auto 0; font-size: 12px; color: var(--ink3); line-height: 1.6 }
+
+/* card maker */
+.maker { display: grid; grid-template-columns: 1fr 380px; gap: 22px; align-items: start }
+@media (max-width: 980px) { .maker { grid-template-columns: 1fr } }
+.stage { background: var(--paper2); border-radius: 20px; padding: 22px; display: grid; place-items: center; min-height: 420px }
+.stage .cd { box-shadow: 0 24px 40px -24px #2a1f1088 }
+.tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px }
+.tthumb { border-radius: 12px; overflow: hidden; position: relative; box-shadow: 0 0 0 1px var(--rule); aspect-ratio: 1 }
+.tthumb.on { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--red) }
+.tthumb > span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10.5px; font-weight: 800; color: #fff; padding: 12px 6px 4px; background: linear-gradient(transparent, #000a); text-align: left }
+.field { margin-bottom: 16px }
+.field > .lbl { display: block; margin-bottom: 6px }
+.note { font-size: 12.5px; color: var(--terra); margin-top: 8px }
+
+/* home */
+.hero { padding: 6px 0 4px }
+.resume { padding: 18px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap }
+.resume .q { font-size: 22px; line-height: 2.1; flex: 1; min-width: 220px; text-align: right }
+.minis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px }
+.mini { background: var(--card); border-radius: 16px; padding: 12px 14px 18px; position: relative; overflow: hidden }
+.mini b { font-family: Manrope, sans-serif; font-weight: 800; letter-spacing: -.03em; font-size: 24px; line-height: 1.1; display: block }
+.mini small { font-size: 12px; color: var(--ink3); font-weight: 700 }
+.mini .tilestrip { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background-size: 8px 8px }
+.daily { margin-top: 12px; border-radius: 18px; background: var(--teal); color: #f3ecdf; padding: 16px 18px; position: relative; overflow: hidden }
+.daily::before { content: ''; position: absolute; inset: 0; background: var(--zellige-dark); background-size: 40px 40px; opacity: .14 }
+.daily > * { position: relative }
+.daily .q { font-size: 24px; line-height: 2; text-align: right }
+.juzmap { display: grid; grid-template-columns: repeat(15, 1fr); gap: 5px; margin-top: 12px }
+@media (max-width: 860px) { .juzmap { grid-template-columns: repeat(10, 1fr) } }
+.juzmap a { height: 36px; border-radius: 6px; background: var(--paper2); display: grid; place-items: center; font-size: 11px; font-weight: 800; color: var(--ink3) }
+.juzmap a.d { background: var(--indigo); color: #fff }
+.juzmap a.p { background: linear-gradient(90deg, var(--indigo) var(--pc), var(--paper2) var(--pc)); color: var(--ink2) }
+.skel { background: linear-gradient(90deg, var(--paper2), var(--card), var(--paper2)); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 12px }
+@keyframes sk { to { background-position: -200% 0 } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
+/* cards keep their own colours whatever the app theme */
+.cd { --red: #b3261e; --indigo: #1f3a8a; --teal: #0f5c6e; --terra: #c4683a; --ink: #1d1a16; color: #1d1a16 }
+
+@media (min-width: 861px) { .tabbar-brand .seal { display: none } }
+
+[cmdk-input]:focus-visible { outline: none }
+
+/* folding "About this app" (sidebar, phone menu, My Quran) */
+.acc { border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 4px }
+.acc summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; color: var(--ink2) }
+.acc summary::-webkit-details-marker { display: none }
+.acc summary:hover { background: var(--paper2) }
+.acc .chev { margin-left: auto; transition: transform .2s }
+.acc[open] .chev { transform: rotate(180deg) }
+.accb { padding: 0 12px 6px }
+.accb .lb { display: block; font-size: 11px; font-weight: 700; color: var(--ink3); margin: 8px 0 2px }
+.accb a { display: block; font-size: 13px; font-weight: 600; color: var(--ink2); padding: 3px 0 }
+.accb a:hover { color: var(--red) }
+.accb .credit { font-size: 11px; color: var(--ink3); margin: 8px 0 0; line-height: 1.45 }
+/* phone header */
+.mhead { display: none }
+@media (max-width: 860px) {
+  .mhead { display: flex; align-items: center; gap: 10px; padding: 10px 14px 0 }
+  .mhead b { font-weight: 800; font-size: 18px; letter-spacing: -.02em }
+  .mhead .ib { margin-left: auto; background: var(--card) }
+}
+/* tablet: icon rail */
+@media (min-width: 861px) and (max-width: 1100px) {
+  .shell { grid-template-columns: 72px 1fr }
+  .side { padding: 16px 8px; align-items: center }
+  .side .brand b, .side .nav .lbl-t, .side .acc { display: none }
+  .side .nav { padding: 11px; justify-content: center }
+  .side .info { display: grid !important }
+}
+.side .info { display: none }
+/* home top row */
+.homerow { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; align-items: stretch }
+@media (max-width: 1000px) { .homerow { grid-template-columns: 1fr } }
+.homerow .minis { margin-top: 0 }
+
+.phone-only { display: none }
+@media (max-width: 860px) { .phone-only { display: block } }
+
+.srow > span:nth-child(2) { min-width: 0 }
+.srow b, .srow small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block }
+
+.shape { border: 1.6px solid currentColor; border-radius: 2px; display: inline-block }
+/* dark surface: the same shared controls, with the player's own colours */
+.player { --card: #2a261f; --rule: #ffffff2e; --ink: #f3ecdf; --ink2: #e2d8c4; --ink3: #b5aa95; --red: #e0675c }
+.player .pp { background: #b3261e }

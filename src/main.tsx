@@ -1,18 +1,28 @@
-import { createRoot } from "react-dom/client";
-import "./index.css";
-import { RouterProvider } from "react-router";
-import { router } from "./routes/appRouter";
-import { ThemeProvider } from "@/components/theme/theme-provider";
-import { Provider } from "react-redux";
-import { store } from "@/app/store";
-import ErrorBoundary from "@/components/error-boundary";
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import '@fontsource/amiri-quran/400.css'
+import '@fontsource/amiri/400.css'
+import '@fontsource/amiri/700.css'
+import '@fontsource/cormorant-garamond/600.css'
+import '@fontsource/cormorant-garamond/700.css'
+import '@fontsource/cormorant-garamond/500-italic.css'
+import '@fontsource/manrope/400.css'
+import '@fontsource/manrope/600.css'
+import '@fontsource/manrope/700.css'
+import '@fontsource/manrope/800.css'
+import '@fontsource/hind-siliguri/400.css'
+import '@fontsource/hind-siliguri/600.css'
+import '@fontsource/noto-serif-bengali/400.css'
+import '@fontsource/noto-serif-bengali/500.css'
+import './styles.css'
+import App from './App'
+// @ts-expect-error plain JS module
+import { installTextures, bakeTextures } from './cards/engine.js'
 
-createRoot(document.getElementById("root")!).render(
-  <Provider store={store}>
-    <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
-      <ErrorBoundary>
-        <RouterProvider router={router} />
-      </ErrorBoundary>
-    </ThemeProvider>
-  </Provider>
-);
+installTextures()
+bakeTextures()
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
