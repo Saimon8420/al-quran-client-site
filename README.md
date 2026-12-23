@@ -1,125 +1,61 @@
 <div align="center">
-  <img src="src/assets/images/quran_icon.png" alt="Al-Quran Client" width="150">
-  <h1>Al-Quran Client</h1>
-  <p>A modern, responsive, and feature-rich web application for reading and exploring the Holy Quran.</p>
-  
-  <p>
-    <a href="https://github.com/Saimon8420/al-quran-client-site/blob/main/LICENSE">
-      <img src="https://img.shields.io/github/license/Saimon8420/al-quran-client-site?style=for-the-badge" alt="License">
-    </a>
-    <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React">
-    <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
-    <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite">
-    <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS">
-    <img src="https://img.shields.io/badge/Redux-593D88?style=for-the-badge&logo=redux&logoColor=white" alt="Redux">
-  </p>
+  <img src="public/icon-192.png" alt="" width="88" />
+  <h1>Al-Quran</h1>
+  <p>Read, listen to and share the Quran in Bangla and English. Free, no ads, no account.</p>
+  <p><a href="https://al-quran-dev.vercel.app"><b>al-quran-dev.vercel.app</b></a></p>
+  <img src="public/og.png" alt="Al-Quran: read, listen and share the Quran in Bangla and English" width="720" />
 </div>
 
-## ✨ Features
+## Features
 
-- **Comprehensive Browsing:** Navigate the Quran by Surah, Juz, Hizb, Manzil, Ruku, Sajda, and Page.
-- **Advanced Search:** Quickly find verses with a powerful and intuitive search functionality.
-- **Multiple Translations:** Compare and understand verses with multiple translations side-by-side.
-- **Audio Recitations:** Listen to beautiful recitations of each verse.
-- **Customizable Themes:** Switch between light and dark modes for a comfortable reading experience.
-- **Responsive Design:** Enjoy a seamless experience on any device, from desktops to mobile phones.
-- **Elegant UI:** A clean and modern user interface built with Shadcn/ui and Tailwind CSS.
-- **State Management:** Efficient and predictable state management with Redux Toolkit.
+- **Reader:** all 114 surahs and 30 juz, verse by verse or as flowing text, with up to four translations at once (Bangla, English, transliteration, Urdu) and adjustable Arabic size
+- **Mushaf pages:** the 604 pages of the Madani mushaf; tap an ayah for its meaning
+- **Follow-along recitation:** five reciters, with the ayah being recited highlighted. Practice options: loop the surah, repeat each ayah, change the speed, or pause after each ayah to say it back
+- **Ayah cards:** turn any ayah into an image in 19 designs (Nakshi Kantha, Jamdani, Zellige, florals and more) and five sizes, up to 4K. Text fits itself, and long passages split between ayahs, never inside one
+- **Search:** a word in English or Bangla, a surah name, or a reference like `2:255`
+- **My Quran:** khatam progress, streak, weekly reading and bookmarks, saved only in the browser
+- **Offline:** installs as an app; anything opened once works without internet
+- Light and dark mode, on phone, tablet and desktop
 
-## 🚀 Live Demo
+## Tech
 
-[Link to live demo](https://al-quran-client-site-e1g4.vercel.app/)
+React 19, TypeScript, Vite, Tailwind CSS v4, shadcn/ui (Radix), React Router, IndexedDB (`idb-keyval`) and `vite-plugin-pwa`. There is no backend: the browser talks to [alquran.cloud](https://alquran.cloud/api) directly, and no API key is needed.
 
-## 📸 Screenshots
-
-<div align="center">
-  <img src="src/assets/site/light.png" alt="Screenshot 1" width="100%">
-  &nbsp;
-  <img src="src/assets/site/dark.png" alt="Screenshot 2" width="100%">
-  &nbsp;
-  <img src="src/assets/site/search.png" alt="Screenshot 1" width="100%">
-  &nbsp;
-  <img src="src/assets/site/surah.png" alt="Screenshot 2" width="100%">
-</div>
-
-## 🛠️ Technologies Used
-
-- **Frontend:**
-  - [React](https://reactjs.org/)
-  - [TypeScript](https://www.typescriptlang.org/)
-  - [Vite](https://vitejs.dev/)
-  - [Tailwind CSS](https://tailwindcss.com/)
-  - [Shadcn/ui](https://ui.shadcn.com/)
-- **State Management:**
-  - [Redux Toolkit](https://redux-toolkit.js.org/)
-- **API:**
-  - [Alquran.cloud API](https://alquran.cloud/api)
-
-## 📦 Setup and Installation
-
-To get a local copy up and running, follow these simple steps.
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/en/) (v18 or later)
-- [npm](https://www.npmjs.com/)
-
-### Installation
-
-1. **Clone the repository:**
-
-   ```bash
-   git clone https://github.com/your-username/al-quran-client-site.git
-   cd al-quran-client-site
-   ```
-
-2. **Install dependencies:**
-
-   ```bash
-   npm install
-   ```
-
-3. **Set up environment variables:**
-   Create a `.env` file in the root of the project and add any necessary environment variables. For example:
-
-   ```
-   VITE_API_BASE_URL=https://api.alquran.cloud/v1
-   ```
-
-4. **Run the development server:**
-   ```bash
-   npm run dev
-   ```
-   The application will be accessible at `http://localhost:5173` (or another port if 5173 is in use).
-
-### Build for Production
-
-To create a production-ready build, run:
+## Run it
 
 ```bash
-npm run build
+npm install
+npm run dev       # http://localhost:5175
+npm run build     # type-check, build, then pre-render the pages for search engines
+npm run preview
 ```
 
-This will create a `dist` folder with the optimized and minified files.
+The first build downloads the text of every surah from alquran.cloud and keeps it in `.cache/`, so it needs internet.
 
-## 🤝 Contributing
+## How it is organised
 
-Contributions are what make the open-source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
+| Path | What it does |
+| --- | --- |
+| `src/lib/quran.ts` | Loads and caches Quran text; finds juz, pages and rukus |
+| `src/lib/player.ts` | Recitation player and practice options |
+| `src/lib/store.ts` | Settings, progress and bookmarks (localStorage) |
+| `src/cards/` | Card designs and the text-fitting engine |
+| `src/components/ui/` | Shared shadcn/ui components; change a control's look here |
+| `scripts/prerender.mjs` | Writes 147 pages for search engines, `sitemap.xml`, `robots.txt` and the offline shell |
+| `scripts/fetch-meta.mjs` | Refreshes `src/data/quran-meta.json` (`npm run meta`) |
 
-If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the tag "enhancement".
+The site address is set in `src/lib/quran.ts`, `scripts/prerender.mjs` and `index.html`.
 
-1. **Fork the Project**
-2. **Create your Feature Branch** (`git checkout -b feature/AmazingFeature`)
-3. **Commit your Changes** (`git commit -m 'Add some AmazingFeature'`)
-4. **Push to the Branch** (`git push origin feature/AmazingFeature`)
-5. **Open a Pull Request**
+## Credits
 
-## 🙏 Acknowledgements
+- Quran text: [Tanzil Project](https://tanzil.net) (Uthmani), through [alquran.cloud](https://alquran.cloud)
+- Translations: Muhiuddin Khan and Zohurul Hoque (Bangla), Saheeh International (English), Fateh Muhammad Jalandhry (Urdu)
+- Recitation audio: [Islamic Network](https://islamic.network)
 
-- **Alquran.cloud API:** For providing the Quranic data.
-- **Shadcn/ui:** For the fantastic UI components.
-- **Vite:** For the incredible build tool.
+The Quran text and translations belong to their sources and keep their own terms.
 
-## 📄 License
+## Developer
 
-Distributed under the MIT License. See `LICENSE` for more information.
+**Md. Latiful Kabir** · [Portfolio](https://my-portfolio-seven-delta-60.vercel.app/) · [GitHub](https://github.com/Saimon8420)
+
+Code is released under the [MIT License](LICENSE).
