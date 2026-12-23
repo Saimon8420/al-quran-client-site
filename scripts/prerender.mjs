@@ -51,7 +51,7 @@ function page(route, { title, description, body, ld }) {
 }
 
 // empty shell used by the service worker, so offline pages don't flash the home page's text
-fs.writeFileSync(path.join(DIST, 'app.html'), template.replace('<!--seo-->', '<meta name="robots" content="noindex" />').replace('<!--app-->', ''))
+fs.writeFileSync(path.join(DIST, 'app.html'), template.replace('<!--seo-->', '<meta name="robots" content="noindex" />').replace('<!--app-->', '<p style="text-align:center;padding-top:38vh;font-family:system-ui;opacity:.6">Loading…</p>'))
 
 const crumbs = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + item })) })
 const nav = `<nav><a href="/">Home</a> · <a href="/cards">Ayah cards</a> · <a href="/search">Search</a></nav>`
@@ -126,6 +126,21 @@ page('/search', {
   ld: [],
 })
 routes.push(['/search', '0.5', 'monthly'])
+
+// mushaf pages: one small file each, so the app never waits on (or gets refused by) alquran.cloud
+const mushaf = Array.from({ length: 604 }, () => [])
+for (const s of META.surahs) {
+  const [A, B, E] = await getJson(`surah-${s.n}`)
+  A.ayahs.forEach((a, i) => {
+    let t = a.text
+    if (a.numberInSurah === 1 && s.n !== 1 && t.replace(/^\uFEFF/, '').startsWith('بِسْمِ')) t = t.replace(/^\uFEFF/, '').split(' ').slice(4).join(' ')
+    mushaf[a.page - 1].push({ s: s.n, n: a.numberInSurah, g: a.number, ar: t, tr: { 'bn.bengali': B.ayahs[i].text, 'en.sahih': E.ayahs[i].text }, page: a.page, juz: a.juz, sajda: !!a.sajda })
+  })
+}
+const total = mushaf.reduce((c, p) => c + p.length, 0)
+if (total !== 6236 || mushaf.some((p) => !p.length)) throw new Error(`mushaf pages are incomplete: ${total} ayahs`)
+fs.mkdirSync(path.join(DIST, 'data/page'), { recursive: true })
+mushaf.forEach((p, i) => fs.writeFileSync(path.join(DIST, 'data/page', `${i + 1}.json`), JSON.stringify(p)))
 
 const today = new Date().toISOString().slice(0, 10)
 fs.writeFileSync(

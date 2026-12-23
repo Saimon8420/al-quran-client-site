@@ -63,10 +63,20 @@ async function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
   return v
 }
 
+// alquran.cloud refuses bursts of requests, and the browser reports that as a plain network
+// failure, so wait a moment and try again before giving up.
+async function fetchRetry(url: string) {
+  for (let t = 0; ; t++) {
+    const r = await fetch(url).catch(() => null)
+    if (r && r.status !== 429 && r.status < 500) return r
+    if (!navigator.onLine) throw new Error('You seem to be offline.')
+    if (t === 3) throw new Error("Couldn't reach the Quran server. Please try again in a moment.")
+    await new Promise((done) => setTimeout(done, 700 * (t + 1)))
+  }
+}
+
 async function fetchJson(path: string) {
-  const r = await fetch(`${API}/${path}`).catch(() => {
-    throw new Error('You seem to be offline.')
-  })
+  const r = await fetchRetry(`${API}/${path}`)
   if (!r.ok) throw new Error(`Couldn't reach the Quran server (${r.status}).`)
   const j = await r.json()
   if (j.code !== 200) throw new Error(typeof j.data === 'string' ? j.data : 'The Quran server returned an error.')
@@ -98,6 +108,35 @@ export function loadSection(kind: 'juz' | 'page', n: number, eds: string[]): Pro
   return cached(`${kind}:${n}:${list.join(',')}`, async () => {
     const data = await Promise.all(list.map((e) => fetchJson(`${kind}/${n}/${e}`).then((d) => ({ edition: { identifier: e }, ayahs: d.ayahs }))))
     return merge(data as ApiEdition[])
+  })
+}
+
+/** Translations that ship with our own mushaf page files (written by scripts/prerender.mjs). */
+export const BUNDLED = ['bn.bengali', 'en.sahih']
+const pages = new Map<number, Ayah[]>()
+
+/** A mushaf page that is already in memory, so turning to it shows no loading state. */
+export const peekPage = (n: number) => pages.get(n) ?? null
+
+/** One mushaf page, from our own site. Falls back to alquran.cloud (e.g. in `npm run dev`). */
+export async function loadPage(n: number): Promise<Ayah[]> {
+  const hit = pages.get(n)
+  if (hit) return hit
+  const v = await cached(`mushaf:${n}`, async () => {
+    const own = await fetch(`/data/page/${n}.json`)
+      .then((r) => (r.ok ? (r.json() as Promise<Ayah[]>) : null))
+      .catch(() => null)
+    return own ?? loadSection('page', n, BUNDLED)
+  })
+  pages.set(n, v)
+  return v
+}
+
+/** Text of one page in a translation we don't ship, by global ayah number. */
+export async function loadPageEdition(n: number, ed: string): Promise<Record<number, string>> {
+  return cached(`page:${n}:only:${ed}`, async () => {
+    const d: { ayahs: ApiAyah[] } = await fetchJson(`page/${n}/${ed}`)
+    return Object.fromEntries(d.ayahs.map((a) => [a.number, a.text]))
   })
 }
 

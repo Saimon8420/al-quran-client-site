@@ -15,10 +15,13 @@ import '@fontsource/hind-siliguri/600.css'
 import '@fontsource/noto-serif-bengali/400.css'
 import '@fontsource/noto-serif-bengali/500.css'
 import './styles.css'
+import { registerSW } from 'virtual:pwa-register'
 import App from './App'
 // @ts-expect-error plain JS module
 import { installTextures, bakeTextures } from './cards/engine.js'
 
+// when a new version is deployed, switch to it by itself instead of needing a manual refresh
+registerSW({ immediate: true })
 installTextures()
 bakeTextures()
 createRoot(document.getElementById('root')!).render(
