@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Icon } from '@/components/Icon'
+import { ListRow, Star, StarNo } from '@/components/ListRow'
 import { Stitch } from '@/components/Stitch'
 import { Input } from '@/components/ui/input'
 import { SmallLoader } from '@/components/Loader'
 import { SearchIn } from '@/components/SearchIn'
-import { SURAHS, JUZ_START, HIZB_START, MANZIL_START, PAGE_START, RUKU_START, SAJDAS, loadRange, parseQuery, pageOf } from '@/lib/quran'
+import { SURAHS, surahAr, JUZ_START, HIZB_START, MANZIL_START, PAGE_START, RUKU_START, SAJDAS, loadRange, parseQuery, pageOf } from '@/lib/quran'
 import { edition, editionForWord } from '@/lib/editions'
 import { DAILY, HADITHS, LINKS } from '@/data/daily'
 import { useStore, streak, today } from '@/lib/store'
@@ -14,6 +15,7 @@ import { useSeo } from '@/lib/seo'
 type Tab = 'surah' | 'juz' | 'page' | 'hizb' | 'manzil' | 'ruku' | 'sajda'
 const TABS: [Tab, string, number][] = [['surah', 'Surah', 114], ['juz', 'Juz', 30], ['page', 'Pages', 604], ['hizb', 'Hizb', 60], ['manzil', 'Manzil', 7], ['ruku', 'Ruku', 556], ['sajda', 'Sajda', 15]]
 const place = ([s, a]: readonly [number, number, ...unknown[]]) => `${SURAHS[s - 1].en} ${s}:${a}`
+const CORNERS = ['tl', 'tr', 'bl', 'br']
 const dayNo = () => Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 864e5)
 
 export function Home() {
@@ -69,7 +71,7 @@ export function Home() {
       <div className="homerow">
       <div className="homecol">
       <Stitch className="panel resume">
-        <div style={{ minWidth: 180 }}>
+        <div style={{ minWidth: 150 }}>
           <span className="lbl">{lastSurah ? 'Continue reading' : 'Start reading'}</span>
           <div style={{ fontSize: 17, fontWeight: 800, marginTop: 2 }}>{lastSurah ? `${lastSurah.en} · ayah ${last!.a}` : 'Al-Fatiha'}</div>
           <div className="sub" style={{ marginTop: 0 }}>{lastSurah ? `Page ${pageOf(last!.s, last!.a)}` : 'The Opening · 7 ayahs'}</div>
@@ -78,38 +80,42 @@ export function Home() {
             <Link className="btn ghost" to={last ? `/page/${pageOf(last.s, last.a)}` : '/page/1'} aria-label="Open in mushaf"><Icon name="book" /></Link>
           </div>
         </div>
-        <span className="q" style={{ fontSize: 44, color: 'var(--red)', lineHeight: 2, marginLeft: 'auto' }}>{lastSurah ? lastSurah.ar.replace(/^سُورَةُ\s*/, '') : 'الفاتحة'}</span>
+        <span className="q" style={{ fontSize: 44, color: 'var(--red)', lineHeight: 2, marginLeft: 'auto' }}>{lastSurah ? surahAr(lastSurah.n) : 'الفاتحة'}</span>
       </Stitch>
-      <div className="minis">
-        <div className="mini"><b>{streak(days)}</b><small>days in a row</small><div className="tilestrip" /></div>
-        <div className="mini"><b>{pct}%</b><small>of this khatam</small><div className="tilestrip" /></div>
-        <div className="mini"><b>{days[today()] ?? 0}</b><small>ayahs today</small><div className="tilestrip" /></div>
+      <div className="stats">
+        <div><b>{streak(days)}</b><small>{streak(days) === 1 ? 'day' : 'days'} in a row</small></div>
+        <div><b>{pct}%</b><small>of this khatam</small></div>
+        <div><b>{days[today()] ?? 0}</b><small>ayahs today</small></div>
       </div>
       <section>
         <h2 className="h3">Quick links</h2>
-        <div className="ql">{LINKS.map(([n, to]) => <Link key={n} to={to}>{n}</Link>)}</div>
+        <div className="quilt">{LINKS.map(([n, to, ar]) => <Link key={n} to={to}><span>{n}</span><span className="q">{ar ?? surahAr(+to.slice(7))}</span></Link>)}</div>
       </section>
       </div>
 
-      <div className="daily">
-        <div className="dailyh">
-          <h2 className="h3">Ayah of the day</h2>
-          <button onClick={() => setTurn(turn + 1)}>Another ayah</button>
+      <div className="leaf">
+        {CORNERS.map((c) => <Star key={c} className={`star8 ${c}`}><circle cx="12" cy="12" r="2.6" /></Star>)}
+        <div className="leafh">
+          <h2>Ayah of the day</h2>
+          <button className="lk" onClick={() => setTurn(turn + 1)}>Another ayah</button>
         </div>
-        {!daily ? <SmallLoader text="Opening today’s ayah" /> : daily.bad ? <p>Could not load it. Check your connection, then press “Another ayah”.</p> : (
+        {!daily ? <div className="ay"><SmallLoader text="Opening today’s ayah" /></div> : daily.bad ? <div className="ay"><p>Could not load it. Check your connection, then press “Another ayah”.</p></div> : (
           <>
-            <div className="q">{daily.ar}</div>
-            <p className={edition(first)?.lang === 'bn' ? 'bns' : ''} dir={edition(first)?.rtl ? 'rtl' : undefined}>{daily.tr}</p>
-            <div className="dailyh">
-              <Link to={`/surah/${daily.s}#${daily.a}`}>{SURAHS[daily.s - 1].en} {daily.s}:{daily.a}</Link>
-              <Link className="dbtn" to={`/cards?s=${daily.s}&a=${daily.a}`}><Icon name="card" size={16} /> Share as card</Link>
+            <div className="ay">
+              <div className="q">{daily.ar}</div>
+              <p className={edition(first)?.lang === 'bn' ? 'bns' : ''} dir={edition(first)?.rtl ? 'rtl' : undefined}>{daily.tr}</p>
+            </div>
+            <div className="leafh">
+              <Link className="lk" to={`/surah/${daily.s}#${daily.a}`}>{SURAHS[daily.s - 1].en} {daily.s}:{daily.a}</Link>
+              <Link className="lk" to={`/cards?s=${daily.s}&a=${daily.a}`}><Icon name="card" size={17} /> Share as card</Link>
             </div>
           </>
         )}
-        <hr />
-        <h2 className="h3">Today’s hadith</h2>
-        <p>“{hadith}”</p>
-        <small>{source}</small>
+        <div className="had">
+          <h2>Today’s hadith</h2>
+          <p>“{hadith}”</p>
+          <small>{source}</small>
+        </div>
       </div>
       </div>
 
@@ -119,27 +125,19 @@ export function Home() {
       {tab === 'surah' ? (
         <div className="slist">
           {SURAHS.map((s) => (
-            <Link key={s.n} to={`/surah/${s.n}`} className="srow">
-              <span className="n"><span>{s.n}</span></span>
-              <span>
-                <b>{s.en}</b>
-                <small>{s.meaning} · {s.ayahs}</small>
-              </span>
-              <span className="q">{s.ar.replace(/^سُورَةُ\s*/, '')}</span>
-              {last?.s === s.n && <i className="rd" style={{ width: `${(last.a / s.ayahs) * 100}%` }} />}
-            </Link>
+            <ListRow key={s.n} n={s.n} to={`/surah/${s.n}`} name={s.en} ar={surahAr(s.n)} now={last?.s === s.n} sub={last?.s === s.n ? `${s.meaning}, you are at ayah ${last.a} of ${s.ayahs}` : `${s.meaning}, ${s.ayahs} ayahs`} />
           ))}
         </div>
       ) : tab === 'juz' ? (
-        <div className="grid30">{JUZ_START.map((p, i) => <Go key={i} n={i + 1} to={`/juz/${i + 1}`} name={`Juz ${i + 1}`} sub={`from ${place(p)}`} />)}</div>
+        <div className="slist">{JUZ_START.map((p, i) => <ListRow key={i} n={i + 1} to={`/juz/${i + 1}`} name={`Juz ${i + 1}`} sub={`from ${place(p)}`} />)}</div>
       ) : tab === 'page' ? (
         <div className="nums">{PAGE_START.map((p, i) => <Link key={i} to={`/page/${i + 1}`} title={place(p)}>{i + 1}</Link>)}</div>
       ) : tab === 'hizb' ? (
-        <div className="grid30">
+        <div className="slist">
           {Array.from({ length: 60 }, (_, h) => (
             <div key={h} className="srow hz">
-              <span className="n"><span>{h + 1}</span></span>
-              <span>
+              <StarNo n={h + 1} />
+              <span className="srow-t">
                 <b>Hizb {h + 1}</b><small>from {place(HIZB_START[h * 4])}</small>
                 <span className="hq">{['Start', '¼', '½', '¾'].map((x, k) => <Link key={x} to={`/hizb/${h * 4 + k + 1}`} title={place(HIZB_START[h * 4 + k])} aria-label={`Hizb ${h + 1}, ${['start', 'second quarter', 'third quarter', 'last quarter'][k]}`}>{x}</Link>)}</span>
               </span>
@@ -147,7 +145,7 @@ export function Home() {
           ))}
         </div>
       ) : tab === 'manzil' ? (
-        <div className="grid30">{MANZIL_START.map((p, i) => <Go key={i} n={i + 1} to={`/manzil/${i + 1}`} name={`Manzil ${i + 1}`} sub={`from ${place(p)}`} />)}</div>
+        <div className="slist">{MANZIL_START.map((p, i) => <ListRow key={i} n={i + 1} to={`/manzil/${i + 1}`} name={`Manzil ${i + 1}`} sub={`from ${place(p)}`} />)}</div>
       ) : tab === 'ruku' ? (
         <div>
           {SURAHS.map((s) => (
@@ -158,11 +156,8 @@ export function Home() {
           ))}
         </div>
       ) : (
-        <div className="grid30">{SAJDAS.map((p, i) => <Go key={i} n={i + 1} to={`/surah/${p[0]}#${p[1]}`} name={place(p)} sub={p[2] ? 'Obligatory' : 'Recommended'} />)}</div>
+        <div className="slist">{SAJDAS.map((p, i) => <ListRow key={i} n={i + 1} to={`/surah/${p[0]}#${p[1]}`} name={place(p)} sub={p[2] ? 'Obligatory' : 'Recommended'} />)}</div>
       )}
     </>
   )
 }
-const Go = ({ n, to, name, sub }: { n: number; to: string; name: string; sub: string }) => (
-  <Link to={to} className="srow"><span className="n"><span>{n}</span></span><span><b>{name}</b><small>{sub}</small></span></Link>
-)

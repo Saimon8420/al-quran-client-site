@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Icon } from '@/components/Icon'
+import { ListRow } from '@/components/ListRow'
 import { Stitch } from '@/components/Stitch'
 import { Input } from '@/components/ui/input'
 import { SmallLoader } from '@/components/Loader'
@@ -9,7 +10,7 @@ import { SettingsSheet } from '@/components/ReadingSettings'
 import { edition, editionForWord, editionName, reciterName, scriptName } from '@/lib/editions'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { SURAHS, JUZ_START, search, parseQuery, pageOf, type Hit } from '@/lib/quran'
+import { SURAHS, JUZ_START, surahAr, search, parseQuery, pageOf, type Hit } from '@/lib/quran'
 import { useStore, setSettings, toggleBookmark, update, streak } from '@/lib/store'
 import { useSeo } from '@/lib/seo'
 
@@ -52,7 +53,7 @@ export function SearchPage() {
       {surahHits.length > 0 && (
         <div className="slist" style={{ margin: '10px 0 18px' }}>
           {surahHits.map((s) => (
-            <Link key={s.n} to={`/surah/${s.n}`} className="srow"><span className="n"><span>{s.n}</span></span><span><b>{s.en}</b><small>{s.meaning}</small></span></Link>
+            <ListRow key={s.n} n={s.n} to={`/surah/${s.n}`} name={s.en} sub={`${s.meaning}, ${s.ayahs} ayahs`} ar={surahAr(s.n)} />
           ))}
         </div>
       )}
@@ -144,7 +145,7 @@ export function MyQuran() {
       <div className="panel" style={{ marginTop: 14 }}>
         <span className="lbl">Reading settings</span>
         <p style={{ margin: '6px 0 12px', fontSize: 14, lineHeight: 1.6 }}>
-          {scriptName(st.settings.script)} text in {st.settings.font}. {st.settings.translations.length ? st.settings.translations.map((e) => editionName(edition(e)!)).join(', ') : 'Arabic only'}. Reciter: {reciterName(st.settings.fullReciter ?? st.settings.reciter)}.
+          {scriptName(st.settings.script)} text in {st.settings.font}{st.settings.bold ? ' bold' : ''}. {st.settings.translations.length ? st.settings.translations.map((e) => editionName(edition(e)!)).join(', ') : 'Arabic only'}. Reciter: {reciterName(st.settings.fullReciter ?? st.settings.reciter)}.
         </p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <Button variant="outline" className="h-11 rounded-xl bg-card font-bold" onClick={() => setShowSet(true)}><Icon name="aa" size={16} /> Change</Button>

@@ -9,7 +9,7 @@
 ## Features
 
 - **Reader:** by surah, juz, hizb, ruku, manzil or page, verse by verse or as flowing text, with any mix of 116 translations in 48 languages, 4 transliterations and 8 tafsirs
-- **Arabic your way:** 8 text styles, 6 fonts, adjustable size, tajweed colours, and word by word with meaning, pronunciation or grammar
+- **Arabic your way:** 8 text styles, 14 fonts chosen for clear vowel marks, a bold switch, adjustable size, tajweed colours, and word by word with meaning, pronunciation or grammar
 - **Mushaf pages:** the 604 pages of the Madani mushaf with the meaning beside each page; swipe, arrow keys or a slider to turn, listen to a page, save an ayah or make a card from it
 - **Recitation:** 37 ayah-by-ayah recordings with the ayah being recited highlighted, and 148 full-surah recordings. Practice options: loop the surah, repeat each ayah, change the speed, or pause after each ayah to say it back
 - **Ayah cards:** turn any ayah into an image in 19 designs (Nakshi Kantha, Jamdani, Zellige, florals and more) and five sizes, up to 4K. Text fits itself, and long passages split between ayahs, never inside one
@@ -64,5 +64,7 @@ The Quran text and translations belong to their sources and keep their own terms
 ## Developer
 
 **Md. Latiful Kabir** · [Portfolio](https://my-portfolio-seven-delta-60.vercel.app/) · [GitHub](https://github.com/Saimon8420)
+
+The fonts are not covered by that licence. They are all under the SIL Open Font License 1.1: IndoPak, Old Madinah and New Madinah by DigitalKhatt, Turath Naskh, and the rest through [Fontsource](https://fontsource.org). The licence texts for the first four are in `public/font-licences`.
 
 Code is released under the [MIT License](LICENSE).

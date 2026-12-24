@@ -40,6 +40,8 @@ export function AboutPage() {
           <L to="https://islamic.network" name="Islamic Network" sub="Runs the API and hosts the audio" />
           <L to="https://tanzil.net" name="Tanzil" sub="The verified Quran text" />
           <L to="https://everyayah.com" name="EveryAyah" sub="The recitations you download for offline" />
+          <L to="https://github.com/DigitalKhatt" name="DigitalKhatt" sub="The IndoPak and Madinah fonts" />
+          <L to="https://github.com/baalwi-heritage/font-turath-naskh" name="Turath Naskh" sub="Font by Ba Alawi Masters Heritage Trust" />
           <L to="https://alquran.cloud/contributors" name="Full credits" sub="Everyone the API itself thanks" />
         </div>
       </section>

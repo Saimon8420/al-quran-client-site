@@ -3,8 +3,9 @@ import { Icon } from './Icon'
 import { Choice } from './Choice'
 import { Input } from '@/components/ui/input'
 import { Slider } from '@/components/ui/slider'
+import { Switch } from '@/components/ui/switch'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
-import { byLanguage, canSave, edition, editionName, FONTS, FULL_RECITERS, HELPS, langName, RECITERS, reciterName, SCRIPTS, surahAudio, ayahAudio, TAFSIRS, TRANSLATIONS, TRANSLITERATIONS, type Recitation, type TextEdition } from '@/lib/editions'
+import { byLanguage, canSave, edition, editionName, FONT_GROUPS, FULL_RECITERS, HELPS, langName, RECITERS, reciterName, SCRIPTS, surahAudio, ayahAudio, TAFSIRS, TRANSLATIONS, TRANSLITERATIONS, type Recitation, type TextEdition } from '@/lib/editions'
 import { setSettings, useStore } from '@/lib/store'
 import { player } from '@/lib/player'
 
@@ -33,6 +34,28 @@ function Groups<T extends { id: string; en: string; name?: string; lang: string 
   ))
 }
 
+/** One font to choose, shown in its own letters. The font is only downloaded once its row is on screen. */
+function FontRow({ f, about, on }: { f: string; about: string; on: boolean }) {
+  const row = useRef<HTMLButtonElement>(null)
+  const [seen, setSeen] = useState(on)
+  useEffect(() => {
+    const io = new IntersectionObserver((e) => {
+      if (!e.some((x) => x.isIntersecting)) return
+      setSeen(true)
+      io.disconnect()
+    })
+    io.observe(row.current!)
+    return () => io.disconnect()
+  }, [])
+  return (
+    <button ref={row} type="button" role="radio" aria-checked={on} className={`rs-r rs-f${on ? ' on' : ''}`} onClick={() => setSettings({ font: f })}>
+      <span className="rs-ck"><Icon name="ok" /></span>
+      <span className="rs-t"><b>{f}</b><small>{about}</small></span>
+      <span className="rs-smp" style={{ fontFamily: seen ? `'${f}'` : 'serif' }} lang="ar">وَقُل رَّبِّ زِدْنِى عِلْمًا</span>
+    </button>
+  )
+}
+
 function ArabicTab() {
   const st = useStore((s) => s.settings)
   return (
@@ -40,9 +63,16 @@ function ArabicTab() {
       <h3>Size</h3>
       <Slider min={22} max={60} step={1} value={[st.arabicSize]} onValueChange={([v]) => setSettings({ arabicSize: v })} aria-label="Arabic size" />
       <h3>Font</h3>
+      <label className="rs-bold">
+        <span className="rs-t"><b>Bold</b><small>Thicker letters, zabar, zer and pesh</small></span>
+        <Switch checked={st.bold} onCheckedChange={(bold) => setSettings({ bold })} aria-label="Bold Arabic" />
+      </label>
       <div role="radiogroup" aria-label="Font">
-        {FONTS.map((f) => (
-          <Row key={f} on={st.font === f} title={f} onClick={() => setSettings({ font: f })}><span className="rs-smp" style={{ fontFamily: `'${f}'` }} lang="ar">ٱلرَّحْمَٰنِ</span></Row>
+        {FONT_GROUPS.map(([group, fonts]) => (
+          <div key={group}>
+            <div className="rs-g">{group}</div>
+            {fonts.map(([f, about]) => <FontRow key={f} f={f} about={about} on={st.font === f} />)}
+          </div>
         ))}
       </div>
       {[['Text style', SCRIPTS], ['Reading help', HELPS]].map(([h, list]) => (

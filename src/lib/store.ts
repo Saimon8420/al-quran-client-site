@@ -9,6 +9,7 @@ export type Settings = {
   tafsir: string | null
   script: string // Arabic text style
   font: string
+  bold: boolean // thicker Arabic letters and marks
   reciter: string // ayah by ayah
   fullReciter: string | null // plays whole surahs as one recording
   panel: boolean // reading settings open beside the text (wide screens)
@@ -25,7 +26,7 @@ export type State = {
 
 const KEY = 'alquran:v2'
 const DEFAULT: State = {
-  settings: { translations: ['bn.bengali', 'en.sahih'], translit: null, tafsir: null, script: 'quran-uthmani', font: 'Amiri Quran', reciter: 'ar.alafasy', fullReciter: null, panel: true, arabicSize: 30, theme: 'light' },
+  settings: { translations: ['bn.bengali', 'en.sahih'], translit: null, tafsir: null, script: 'quran-uthmani', font: 'IndoPak', bold: false, reciter: 'ar.alafasy', fullReciter: null, panel: true, arabicSize: 30, theme: 'light' },
   last: null,
   bookmarks: [],
   pagesRead: [],
@@ -50,6 +51,7 @@ function clean(v: unknown): State {
       tafsir: text(s.tafsir, 'tafsir'),
       script: [...SCRIPTS, ...HELPS].some((x) => x.id === s.script) ? s.script : DEFAULT.settings.script,
       font: FONTS.includes(s.font) ? s.font : DEFAULT.settings.font,
+      bold: s.bold === true,
       reciter: RECITERS.some((x) => x.id === s.reciter) ? s.reciter : DEFAULT.settings.reciter,
       fullReciter: FULL_RECITERS.some((x) => x.id === s.fullReciter) ? s.fullReciter : null,
       panel: s.panel !== false,

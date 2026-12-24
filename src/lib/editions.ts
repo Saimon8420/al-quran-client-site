@@ -64,7 +64,21 @@ export const isWordStyle = (id: string) => ['quran-wordbyword', 'quran-wordbywor
 export const scriptName = (id: string) => [...SCRIPTS, ...HELPS].find((s) => s.id === id)?.label ?? id
 
 /** Fonts that can draw every Quran mark in every text style (checked glyph by glyph). */
-export const FONTS = ['Amiri Quran', 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Lateef', 'Harmattan']
+/** Every font here has the Quran's marks and stop signs. The few signs a font lacks are drawn in Amiri Quran. */
+export const FONT_GROUPS: [group: string, fonts: [name: string, about: string][]][] = [
+  ['Easiest to read', [
+    ['IndoPak', 'Like Qurans printed in Bangladesh'],
+    ['Old Madinah', 'Close to the printed mushaf'],
+    ['Scheherazade New', 'Open letters, large marks'],
+    ['Noto Naskh Arabic', 'Neat, even marks'],
+    ['Google Sans', 'Plain, marks well apart'],
+    ['Noto Sans Arabic', 'Plain and modern'],
+    ['Harmattan', 'Simple, wide letters'],
+  ]],
+  ['Mushaf style', [['Amiri Quran', 'Classic, no bold'], ['New Madinah', 'Like today’s Madinah mushaf'], ['Amiri', 'Classic'], ['Turath Naskh', 'Like classic Islamic books']]],
+  ['More styles', [['Noto Kufi Arabic', 'Square letters'], ['Lateef', 'Compact'], ['Katibeh', 'Handwritten, no bold']]],
+]
+export const FONTS = FONT_GROUPS.flatMap(([, l]) => l.map(([n]) => n))
 
 // The same recordings on EveryAyah.com, which lets a web page save them (the main audio server doesn't).
 const EVERYAYAH: Record<string, string> = {

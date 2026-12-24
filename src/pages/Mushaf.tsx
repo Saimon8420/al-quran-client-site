@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type TouchEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Icon } from '@/components/Icon'
+import { Star } from '@/components/ListRow'
 import { Choice } from '@/components/Choice'
 import { Slider } from '@/components/ui/slider'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { Loader } from '@/components/Loader'
-import { Arabic } from '@/components/Arabic'
+import { ArabicWords } from '@/components/Arabic'
 import { SettingsSheet } from '@/components/ReadingSettings'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { BUNDLED, SURAHS, UTHMANI, loadPage, pageTexts, peekPage, arNum, type Ayah } from '@/lib/quran'
@@ -90,10 +91,6 @@ function Actions({ a, onListen }: { a: Ayah; onListen: () => void }) {
     </div>
   )
 }
-
-const Star = () => (
-  <svg viewBox="0 0 24 24" aria-hidden><path d="M12 1.5 15.1 4.6 19.4 4.6 19.4 8.9 22.5 12 19.4 15.1 19.4 19.4 15.1 19.4 12 22.5 8.9 19.4 4.6 19.4 4.6 15.1 1.5 12 4.6 8.9 4.6 4.6 8.9 4.6z" /></svg>
-)
 
 export function MushafPage() {
   const n = Math.min(LAST, Math.max(1, +(useParams().n ?? 1) || 1))
@@ -260,7 +257,7 @@ export function MushafPage() {
                         }}
                         onMouseEnter={() => setHover(a.g)}
                         onMouseLeave={() => setHover(null)}
-                      >{styled ? <Arabic style={script} text={styled[a.g]} /> : a.ar}</span>{' '}
+                      ><ArabicWords style={styled ? script : UTHMANI} text={styled ? styled[a.g] : a.ar} /></span>{' '}
                       <span className={`mu-no${a.n > 99 ? ' d3' : ''}`}><Star /><b>{arNum(a.n)}</b></span>{' '}
                     </span>
                   ))}

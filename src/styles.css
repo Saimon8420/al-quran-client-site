@@ -31,7 +31,7 @@
 :root {
   --paper: #f3ecdf; --paper2: #ece3d2; --card: #f8f3ea; --ink: #1d1a16; --ink2: #4e4639; --ink3: #6f6555; --rule: #d9cdb6;
   --red: #b3261e; --indigo: #1f3a8a; --teal: #0f5c6e; --terra: #c4683a; --sun: #d9a441; --hl: #fff4d6;
-  --ar-size: 30px; --ar-font: 'Amiri Quran';
+  --ar-size: 30px; --ar-font: 'IndoPak'; --ar-weight: 400;
   color-scheme: light;
 }
 .dark {
@@ -95,7 +95,6 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 .panel { background: var(--card); border-radius: 20px; padding: 18px 20px }
 .stitch { position: relative }
 .stitch > svg.st { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible }
-.tilestrip { height: 12px; background: var(--zellige); background-size: 12px 12px }
 
 /* reader */
 .surahhead { text-align: center; padding: 18px 22px 22px; margin-bottom: 8px }
@@ -114,9 +113,10 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 .vhead .no { margin-right: auto }
 .vhead .ib { width: 36px; height: 36px }
 /* the chosen font applies to Quran text only, never to titles or numbers */
-.ar, .reading, .bism, .mu-text { font-family: var(--ar-font), 'Amiri Quran', Amiri, serif }
+.ar, .reading, .bism, .mu-text { font-family: var(--ar-font), 'Amiri Quran', Amiri, serif; font-weight: var(--ar-weight); font-synthesis: none }
 .v .ar { font-size: var(--ar-size); line-height: 2.2; text-align: right; margin: 4px 0 6px }
 .mk { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; font-size: .58em; line-height: 1; border-radius: 50%; box-shadow: 0 0 0 1.4px var(--red), 0 0 0 3px var(--paper), 0 0 0 4px color-mix(in srgb, var(--red) 35%, transparent); color: var(--red); font-family: Amiri, serif; font-weight: 700; vertical-align: .25em; margin: 0 .2em }
+.mk.d3 { width: 1.9em; height: 1.9em; font-size: .46em; vertical-align: .4em }
 .v .tr { font-size: 15.5px; line-height: 1.7; color: var(--ink2); margin-top: 6px }
 .v .tr.bnt { font-family: 'Noto Serif Bengali', serif; font-size: 16.5px }
 .v .tr small { display: block; font-size: 12px; font-weight: 800; color: var(--ink3); font-family: Manrope, sans-serif }
@@ -148,6 +148,7 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 .mu-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 2px 26px 8px; overflow: auto; scrollbar-width: thin }
 .mu-text { margin-block: auto; line-height: 2.08; text-align: justify; text-align-last: center }
 .mu-msg { margin: auto; text-align: center }
+.wd { display: inline-block; white-space: nowrap }
 .mu-a { cursor: pointer; border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone }
 .mu-a.h { --c: color-mix(in srgb, var(--hl) 60%, transparent) }
 .mu-a.on { --c: var(--hl) }
@@ -159,7 +160,7 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 .mu-open { display: block; margin: .25em 0 .1em }
 .mu-ban { display: grid; grid-template-columns: 1fr auto 1fr; height: 46px; margin: 5px; box-shadow: 0 0 0 1.5px var(--teal), 0 0 0 3.5px var(--leaf), 0 0 0 4.5px var(--sun) }
 .mu-ban i { background: var(--zellige) 0 0 / 23px 23px round }
-.mu-ban span { padding: 0 30px; font: 700 23px/46px Amiri, serif; color: var(--red); box-shadow: 0 0 0 1.5px var(--teal) }
+.mu-ban span { position: relative; z-index: 1; padding: 0 30px; font: 700 23px/46px Amiri, serif; color: var(--red); box-shadow: 0 0 0 1.5px var(--teal) }
 .mu-bis { display: block; text-align: center; line-height: 1.95 }
 .mu-pn { align-self: center; position: relative; z-index: 1; display: grid; place-items: center; min-width: 64px; height: 32px; padding: 0 16px; margin-bottom: -23px; border-radius: 16px; background: var(--leaf); box-shadow: 0 0 0 1.5px var(--teal), 0 0 0 4px var(--leaf), 0 0 0 5px var(--sun); font: 700 17px/1 Amiri, serif; color: var(--teal) }
 .mu-mean { min-width: 0; min-height: 0; display: flex; flex-direction: column }
@@ -232,20 +233,10 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 .popts { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 2px 2px; margin-top: 10px; border-top: 1px solid #ffffff22 }
 
 /* lists */
-.slist { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 8px }
-.srow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--card); position: relative; overflow: hidden }
-.srow:hover { box-shadow: inset 0 0 0 1.5px var(--indigo) }
-.srow .n { width: 36px; height: 36px; flex: none; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--teal); background: var(--zellige); background-size: 18px 18px; border-radius: 9px; box-shadow: inset 0 0 0 2px var(--teal) }
-.srow .n span { background: var(--card); border-radius: 50%; width: 23px; height: 23px; display: grid; place-items: center }
-.srow b { display: block; font-size: 15px }
-.srow small { color: var(--ink3); font-size: 12px }
-.srow .q { white-space: nowrap; margin-left: auto; font-size: 21px; line-height: 1.6 }
-.srow .rd { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--red) }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; margin: 26px 0 14px }
 .tabs button sup { margin-left: 3px; font-size: 11px; color: var(--ink3) }
 .tabs button { min-height: 46px; padding: 0 13px; font-weight: 800; font-size: 14px; color: var(--ink3); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap }
 .tabs button.on { color: var(--ink); border-color: var(--red) }
-.grid30 { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px }
 
 /* footer */
 .foot { border-top: 1px solid var(--rule); padding: 26px 32px 30px; font-size: 13.5px; color: var(--ink2); background: var(--card) }
@@ -273,16 +264,7 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 /* home */
 .hero { padding: 6px 0 4px }
 .resume { padding: 18px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap }
-.resume .q { font-size: 22px; line-height: 2.1; flex: 1; min-width: 220px; text-align: right }
-.minis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px }
-.mini { background: var(--card); border-radius: 16px; padding: 12px 14px 18px; position: relative; overflow: hidden }
-.mini b { font-family: Manrope, sans-serif; font-weight: 800; letter-spacing: -.03em; font-size: 24px; line-height: 1.1; display: block }
-.mini small { font-size: 12px; color: var(--ink3); font-weight: 700 }
-.mini .tilestrip { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background-size: 8px 8px }
-.daily { border-radius: 18px; background: var(--teal); color: #f3ecdf; padding: 16px 18px; position: relative; overflow: hidden }
-.daily::before { content: ''; position: absolute; inset: 0; background: var(--zellige-dark); background-size: 40px 40px; opacity: .14 }
-.daily > * { position: relative }
-.daily .q { font-size: 24px; line-height: 2; text-align: right }
+.resume .q { font-size: 22px; line-height: 2.1; flex: 1 0 auto; text-align: right }
 .juzmap { display: grid; grid-template-columns: repeat(15, 1fr); gap: 5px; margin-top: 12px }
 @media (max-width: 860px) { .juzmap { grid-template-columns: repeat(10, 1fr) } }
 .juzmap a { height: 36px; border-radius: 6px; background: var(--paper2); display: grid; place-items: center; font-size: 11px; font-weight: 800; color: var(--ink3) }
@@ -299,8 +281,8 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 .star .tx { fill: none; stroke: #0f5c6e; stroke-width: .75; stroke-linecap: round }
 .star .ay path { fill: #d9a441 }
 .star .ay circle { fill: none; stroke: #fffaf0; stroke-width: .36 }
-.dark .star .bk, .love .star .bk, .daily .star .bk { stroke: #d9a441 }
-.love .star rect, .daily .star rect { stroke: #f3ecdf; stroke-width: 1.6 }
+.dark .star .bk, .love .star .bk { stroke: #d9a441 }
+.love .star rect { stroke: #f3ecdf; stroke-width: 1.6 }
 .ld { display: grid; justify-items: center; gap: 14px; padding: 34px 0 26px; text-align: center; font-size: 15px }
 .ld .star { width: 136px; height: 136px }
 .ld .q1 { animation: turn 6s linear infinite }
@@ -395,7 +377,7 @@ button.rs-r:hover { background: var(--paper2) }
 .dn-chips button { display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 10px; border-radius: 10px; background: var(--paper2); font-size: 13px; font-weight: 700 }
 .dn-chips svg { width: 14px; height: 14px }
 .love { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin: 16px 0 6px; padding: 26px 28px; border-radius: 18px; background: #0f5c6e; color: #f3ecdf }
-.dark .love, .dark .daily { background: #0f4653 }
+.dark .love { background: #0f4653 }
 .love h2 { margin: 0 0 8px; font-size: 25px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3 }
 .love p { margin: 0; max-width: 62ch; font-size: 16px; line-height: 1.7 }
 .love .star { flex: none; width: 156px; height: 156px; margin: -14px 26px -14px 0 }
@@ -434,13 +416,10 @@ button.rs-r:hover { background: var(--paper2) }
 /* home top row */
 .homerow { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: stretch }
 @media (max-width: 1000px) { .homerow { grid-template-columns: minmax(0, 1fr) } }
-.homerow .minis { margin-top: 0 }
 
 .phone-only { display: none }
 @media (max-width: 860px) { .phone-only { display: block } }
 
-.srow > span:nth-child(2) { min-width: 0 }
-.srow b, .srow small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block }
 
 .shape { border: 1.6px solid currentColor; border-radius: 2px; display: inline-block }
 /* dark surface: the same shared controls, with the player's own colours */
@@ -452,25 +431,11 @@ button.rs-r:hover { background: var(--paper2) }
 .findbox { position: relative; flex: 1; min-width: 0 }
 .findbox > span { position: absolute; left: 16px; top: 16px; color: var(--ink3) }
 .homecol { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 14px }
-.ql { display: flex; flex-wrap: wrap; gap: 8px }
-.ql a { flex: none; display: flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 20px; background: var(--paper2); font-size: 13.5px; font-weight: 700 }
-.ql a:hover { color: var(--red) }
-.daily { font-size: 15.5px }
-.daily p { margin: 4px 0; line-height: 1.6 }
-.daily hr { margin: 14px 0; border: 0; border-top: 1px solid #ffffff38 }
-.daily small { font-size: 13px }
-.dailyh { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 700 }
-.dailyh .h3 { margin: 0 }
-.dailyh button, .dbtn { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 13px; border-radius: 11px; background: #ffffff1f; font-size: 13px; font-weight: 700; white-space: nowrap }
-.dailyh button:hover, .dbtn:hover { background: #ffffff33 }
-.grid30 { grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)) }
 .nums { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 6px }
 .nums a { display: grid; place-items: center; height: 44px; border-radius: 9px; background: var(--paper2); font-size: 13px; font-weight: 700 }
 .nums a:hover { background: var(--teal); color: var(--paper) }
 .rk { display: flex; align-items: center; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--rule); content-visibility: auto; contain-intrinsic-size: auto 62px }
 .rk > a { flex: none; width: 170px; font-size: 14px; font-weight: 800 }
-.hz { align-items: flex-start }
-.hz:hover { box-shadow: none }
 .hq { display: flex; gap: 6px; margin-top: 8px }
 .hq a { display: grid; place-items: center; min-width: 40px; min-height: 40px; padding: 0 9px; border-radius: 9px; background: var(--paper2); font-size: 13px; font-weight: 700 }
 .hq a:hover { background: var(--teal); color: var(--paper) }
@@ -478,8 +443,73 @@ button.rs-r:hover { background: var(--paper2) }
   .findrow { flex-wrap: wrap }
   .findbox { flex-basis: 100% }
   .findrow > button[role=combobox] { flex: 1; min-width: 0 }
-  .ql { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px }
   .rk { display: block }
   .rk > a { display: block; padding-bottom: 6px }
 }
 .pseek { display: flex; align-items: center; gap: 12px; padding: 8px 6px 2px; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums }
+
+/* 2. home: numbers and quick links share one quiet surface with stitched dividers */
+.stats, .quilt { background: var(--card); border-radius: 18px; overflow: hidden }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 0 }
+.stats > div { padding: 0 20px }
+.stats > div + div { border-left: 1.7px dashed color-mix(in srgb, var(--indigo) 38%, transparent) }
+.stats b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15 }
+.stats small { font-size: 13px; font-weight: 600; color: var(--ink3) }
+.quilt { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.quilt a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 0 16px; font-size: 14px; font-weight: 700; margin: 0 -1.7px -1.7px 0; border-right: 1.7px dashed color-mix(in srgb, var(--red) 34%, transparent); border-bottom: 1.7px dashed color-mix(in srgb, var(--red) 34%, transparent) }
+.quilt a span { white-space: nowrap }
+.quilt a .q { font-size: 20px; line-height: 1.5; color: var(--red) }
+.quilt a:hover { background: var(--hl) }
+
+/* ayah of the day: a small mushaf leaf */
+.leaf { display: flex; flex-direction: column; position: relative; padding: 22px 26px 20px; border-radius: 5px; background: var(--leaf); box-shadow: 0 0 0 1.5px var(--teal), 0 0 0 5px var(--leaf), 0 0 0 6.2px var(--sun), 0 16px 34px -20px #0008; margin: 6px }
+.leaf .star8 { position: absolute; width: 24px; height: 24px; fill: var(--leaf); stroke: var(--teal); stroke-width: 1.5 }
+.leaf .star8 circle { fill: var(--red); stroke: none }
+.leafh { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+.leafh h2, .had h2 { margin: 0; font-size: 16px; font-weight: 800; color: var(--teal) }
+.lk { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 10px; margin: 0 -10px; border-radius: 10px; font-size: 13.5px; font-weight: 700; color: var(--red) }
+.lk:hover { background: color-mix(in srgb, var(--red) 9%, transparent) }
+.lk svg { width: 17px; height: 17px }
+.leaf .ay { margin: auto 0; padding: 6px 0; text-align: center }
+.leaf .ay .q { font-size: 29px; line-height: 2.05; text-wrap: balance }
+.leaf .ay p { max-width: 58ch; margin: 14px auto 0; font-size: 15.5px; line-height: 1.65; color: var(--ink2); text-wrap: pretty }
+.leaf .had { margin-top: 12px; padding-top: 14px; border-top: 1.7px dashed color-mix(in srgb, var(--teal) 45%, transparent) }
+.leaf .had p { margin: 4px 0 2px; font-size: 15px; line-height: 1.6 }
+.leaf .had small { font-size: 13px; color: var(--ink3) }
+
+.leaf .tl { left: -12px; top: -12px }
+.leaf .tr { right: -12px; top: -12px }
+.leaf .bl { left: -12px; bottom: -12px }
+.leaf .br { right: -12px; bottom: -12px }
+.homecol { container-type: inline-size }
+@container (max-width: 700px) { .quilt a { padding: 0 11px; font-size: 13.5px } .quilt a .q { font-size: 17px } }
+@container (max-width: 540px) { .quilt { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@container (max-width: 420px) { .quilt a { padding: 0 14px } .quilt a .q { font-size: 20px } }
+
+/* lists of surahs, juz, hizbs, manzils and sajdas */
+.slist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); column-gap: 44px }
+.srow { display: flex; align-items: center; gap: 14px; min-height: 80px; padding: 10px 8px; border-bottom: 1px solid var(--rule) }
+a.srow:hover { background: color-mix(in srgb, var(--card) 75%, transparent) }
+.srow-t { flex: 1; min-width: 0 }
+.srow b { display: block; font-size: 16.5px; font-weight: 800; letter-spacing: -.01em }
+.srow small { display: block; margin-top: 1px; font-size: 13.5px; line-height: 1.4; color: var(--ink3) }
+.srow .q { font-size: 25px; line-height: 1.6; white-space: nowrap }
+.srow .no { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; font-size: 13px; font-weight: 800; color: var(--teal) }
+.srow .no svg { position: absolute; inset: 0; fill: var(--card); stroke: var(--teal); stroke-width: 1 }
+.srow .no i { position: relative; font-style: normal }
+.srow.now .no { color: var(--card) }
+.srow.now .no svg { fill: var(--red); stroke: var(--red) }
+.srow.now small { color: var(--red); font-weight: 700 }
+
+/* font list: samples load only when they come into view */
+.rs-f { flex-wrap: wrap; padding: 11px 8px 9px; content-visibility: auto; contain-intrinsic-size: auto 95px }
+.rs-f .rs-t { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px }
+.rs-f .rs-smp { flex-basis: 100%; padding-left: 32px; font-size: 27px; line-height: 1.85; text-align: left; font-weight: var(--ar-weight); font-synthesis: none }
+.rs-bold { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 6px 8px; cursor: pointer }
+
+@media (max-width: 860px) {
+  .leaf { padding: 18px 16px }
+  .leaf .ay .q { font-size: 26px }
+  .stats > div { padding: 0 14px }
+  .srow { min-height: 74px }
+}

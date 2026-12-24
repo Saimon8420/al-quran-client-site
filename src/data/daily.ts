@@ -13,8 +13,9 @@ export const HADITHS: [text: string, source: string][] = [
   ['Whoever recites a letter from the Book of Allah will have a good deed, and a good deed is multiplied by ten.', 'Jami at-Tirmidhi 2910'],
 ]
 
-export const LINKS: [name: string, to: string][] = [
-  ['Al-Fatihah', '/surah/1'], ['Ayat al-Kursi', '/surah/2#255'], ['Last two of Al-Baqarah', '/surah/2#285'], ['Al-Kahf', '/surah/18'], ['Ya-Sin', '/surah/36'], ['Al-Mulk', '/surah/67'],
-  ['As-Sajdah', '/surah/32'], ['Ar-Rahman', '/surah/55'], ['Al-Waqiah', '/surah/56'], ['Al-Ikhlas', '/surah/112'], ['Al-Falaq', '/surah/113'], ['An-Nas', '/surah/114'],
-  ['Ash-Sharh', '/surah/94'], ['Ad-Duha', '/surah/93'], ['Al-Qadr', '/surah/97'], ['Al-Baqarah', '/surah/2'],
+export const LINKS: [name: string, to: string, ar?: string][] = [
+  ['Al-Fatihah', '/surah/1'], ['Al-Baqarah', '/surah/2'], ['Ayat al-Kursi', '/surah/2#255', '٢٥٥'], ['Baqarah end', '/surah/2#285', '٢٨٥'],
+  ['Al-Kahf', '/surah/18'], ['As-Sajdah', '/surah/32'], ['Ya-Sin', '/surah/36'], ['Ar-Rahman', '/surah/55'],
+  ['Al-Waqiah', '/surah/56'], ['Al-Mulk', '/surah/67'], ['Ad-Duha', '/surah/93'], ['Ash-Sharh', '/surah/94'],
+  ['Al-Qadr', '/surah/97'], ['Al-Ikhlas', '/surah/112'], ['Al-Falaq', '/surah/113'], ['An-Nas', '/surah/114'],
 ]

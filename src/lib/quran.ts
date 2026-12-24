@@ -8,6 +8,8 @@ export const API = 'https://api.alquran.cloud/v1'
 
 export type SurahInfo = { n: number; ar: string; en: string; meaning: string; ayahs: number; type: string }
 export const SURAHS = META.surahs as SurahInfo[]
+/** Arabic name without the word “surah”. */
+export const surahAr = (n: number) => SURAHS[n - 1].ar.replace(/^سُورَةُ\s*/, '')
 export const JUZ_START = META.juz as [number, number][]
 export const PAGE_START = META.pages as [number, number][]
 export const RUKU_START = META.rukus as [number, number][]

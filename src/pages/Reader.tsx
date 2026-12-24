@@ -5,9 +5,9 @@ import { Stitch } from '@/components/Stitch'
 import { SurahPicker } from '@/components/SurahPicker'
 import { Choice } from '@/components/Choice'
 import { Loader } from '@/components/Loader'
-import { Arabic, ArabicBlock, TajweedKey } from '@/components/Arabic'
+import { ArabicWords, AyahNo, ArabicBlock, TajweedKey } from '@/components/Arabic'
 import { ReadingSettings, SettingsSheet } from '@/components/ReadingSettings'
-import { SURAHS, ayahAt, loadRange, loadSurah, loadSection, rukusOf, pageOf, sectionCount, sectionRange, arNum, type Ayah } from '@/lib/quran'
+import { SURAHS, ayahAt, loadRange, loadSurah, loadSection, rukusOf, pageOf, sectionCount, sectionRange, type Ayah } from '@/lib/quran'
 import { edition, editionName, isWordStyle, reciterName, scriptName } from '@/lib/editions'
 import { useWide } from '@/lib/useWide'
 import { useStore, markRead, toggleBookmark, setSettings } from '@/lib/store'
@@ -168,7 +168,7 @@ function Reader({ kind, n }: { kind: 'surah' | Part; n: number }) {
           {ayahs.map((a) => (
             <span key={a.g}>
               {a.n === 1 && a.s !== 1 && a.s !== 9 && kind !== 'surah' && <span style={{ display: 'block', textAlign: 'center' }}>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span>}
-              <span id={`a${a.s}-${a.n}`} data-k={`${a.s}-${a.n}-${a.page}`} className={cur?.g === a.g ? 'on' : ''}><Arabic style={shown} text={a.ar} /></span> <span className="mk">{arNum(a.n)}</span>{' '}
+              <span id={`a${a.s}-${a.n}`} data-k={`${a.s}-${a.n}-${a.page}`} className={cur?.g === a.g ? 'on' : ''}><ArabicWords style={shown} text={a.ar} /></span> <AyahNo n={a.n} />{' '}
             </span>
           ))}
         </div>
@@ -191,7 +191,7 @@ function Reader({ kind, n }: { kind: 'surah' | Part; n: number }) {
                 <button className="ib" aria-label="Copy ayah with source" onClick={() => copy(a)}><Icon name="copy" size={18} /></button>
                 <Link className="ib" aria-label="Make an ayah card" to={`/cards?s=${a.s}&a=${a.n}`}><Icon name="card" size={18} /></Link>
               </div>
-              <ArabicBlock style={shown} text={a.ar} mark={<span className="mk">{arNum(a.n)}</span>} />
+              <ArabicBlock style={shown} text={a.ar} mark={<AyahNo n={a.n} />} />
               {(here?.eds ?? []).map((e) => <Meaning key={e} id={e} text={a.tr[e]} many={(here?.eds.length ?? 0) > 1} />)}
               {a.sajda && <div className="sajdanote">۩ Sajda — a place of prostration</div>}
             </article>

@@ -30,7 +30,7 @@ export default defineConfig({
         navigateFallback: '/app',
         additionalManifestEntries: [{ url: '/app', revision: String(Date.now()) }],
         navigateFallbackDenylist: [/^\/sitemap/, /^\/robots/, /^\/data\//],
-        globPatterns: ['**/*.{js,css,svg,png,webmanifest}', '**/*{amiri,manrope,cormorant,hind-siliguri-bengali,noto-serif-bengali-bengali}*.woff2'],
+        globPatterns: ['**/*.{js,css,svg,png,webmanifest}', '**/*{indopak,amiri,manrope,cormorant,hind-siliguri-bengali,noto-serif-bengali-bengali}*.woff2'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [
           // Quran text and downloaded recitation are saved by the app itself (src/lib/quran.ts, src/lib/offline.ts)

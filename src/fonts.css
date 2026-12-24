@@ -1,0 +1,6 @@
+/* Quran fonts that aren't on npm. All SIL OFL 1.1, licences in public/font-licences. */
+@font-face { font-family: 'IndoPak'; src: url('./assets/fonts/indopak.woff2') format('woff2'); font-weight: 400 700; font-display: swap }
+@font-face { font-family: 'Old Madinah'; src: url('./assets/fonts/old-madinah.woff2') format('woff2'); font-weight: 400 700; font-display: swap }
+@font-face { font-family: 'New Madinah'; src: url('./assets/fonts/new-madinah.woff2') format('woff2'); font-weight: 400 700; font-display: swap }
+@font-face { font-family: 'Turath Naskh'; src: url('./assets/fonts/turath-naskh.woff2') format('woff2'); font-weight: 400; font-display: swap }
+@font-face { font-family: 'Turath Naskh'; src: url('./assets/fonts/turath-naskh-bold.woff2') format('woff2'); font-weight: 700; font-display: swap }

@@ -24,13 +24,15 @@ export function Shell() {
   const theme = useStore((s) => s.settings.theme)
   const size = useStore((s) => s.settings.arabicSize)
   const font = useStore((s) => s.settings.font)
+  const bold = useStore((s) => s.settings.bold)
   const last = useStore((s) => s.last)
   const [menu, setMenu] = useState(false)
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
     document.documentElement.style.setProperty('--ar-size', `${size}px`)
     document.documentElement.style.setProperty('--ar-font', `'${font}'`)
-  }, [theme, size, font])
+    document.documentElement.style.setProperty('--ar-weight', bold ? '700' : '400')
+  }, [theme, size, font, bold])
   // braces matter: newer Chrome returns a Promise from scrollTo, and React would treat it as a cleanup function and crash
   useEffect(() => {
     window.scrollTo(0, 0)
