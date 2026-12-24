@@ -57,6 +57,7 @@ The site address is set in `src/lib/quran.ts`, `scripts/prerender.mjs` and `inde
 - Quran text: [Tanzil Project](https://tanzil.net) (Uthmani), through [alquran.cloud](https://alquran.cloud)
 - Translations, tafsirs and other texts: their authors and publishers, through [Al Quran Cloud](https://alquran.cloud); see its [full credits](https://alquran.cloud/contributors)
 - Recitation audio: [Islamic Network](https://islamic.network); recitation downloads: [EveryAyah](https://everyayah.com)
+- Hadiths on the home page: [hadith-api](https://github.com/fawazahmed0/hadith-api), each linked to its page on [sunnah.com](https://sunnah.com)
 - Open Quran icon: based on an icon from IconOven (MIT)
 
 The Quran text and translations belong to their sources and keep their own terms.

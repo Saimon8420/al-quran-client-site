@@ -48,6 +48,7 @@ export function AboutPage() {
             <L to="https://github.com/DigitalKhatt" name="DigitalKhatt" sub="The IndoPak and Madinah fonts" />
             <L to="https://github.com/baalwi-heritage/font-turath-naskh" name="Turath Naskh" sub="Font by Ba Alawi Masters Heritage Trust" />
             <L to="https://alquran.cloud/contributors" name="Full credits" sub="Everyone the API itself thanks" />
+            <L to="https://github.com/fawazahmed0/hadith-api" name="Hadith API" sub="The hadith text on the home page" />
         </div>
       </section>
     </>

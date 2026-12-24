@@ -457,6 +457,8 @@ button.rs-r:hover { background: var(--paper2) }
 .leaf .had { margin-top: 12px; padding-top: 14px; border-top: 1.7px dashed color-mix(in srgb, var(--teal) 45%, transparent) }
 .leaf .had p { margin: 4px 0 2px; font-size: 15px; line-height: 1.6 }
 .leaf .had small { font-size: 13px; color: var(--ink3) }
+.leaf .had small a { text-decoration: underline; text-underline-offset: 3px }
+.leaf .had small a:hover { color: var(--red) }
 
 .leaf .tl { left: -12px; top: -12px }
 .leaf .tr { right: -12px; top: -12px }

@@ -32,7 +32,7 @@ export function Home() {
   const [turn, setTurn] = useState(dayNo)
   const [ds, da] = DAILY[turn % DAILY.length]
   const [daily, setDaily] = useState<{ ar: string; tr: string; s: number; a: number; bad?: boolean } | null>(null)
-  const [hadith, source] = HADITHS[turn % HADITHS.length]
+  const [hadith, source, link] = HADITHS[turn % HADITHS.length]
   useEffect(() => {
     let live = true
     loadRange(ds, da, da, [first])
@@ -101,7 +101,7 @@ export function Home() {
         <div className="had">
           <h2>Today’s hadith</h2>
           <p>“{hadith}”</p>
-          <small>{source}</small>
+          <small><a href={`https://sunnah.com/${link}`} target="_blank" rel="noreferrer">{source}</a></small>
         </div>
       </div>
       </div>
