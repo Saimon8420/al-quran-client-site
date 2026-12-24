@@ -29,6 +29,7 @@ export function AboutPage() {
         <h2 className="h2x">More apps by me</h2>
         <div className="three">
           <L to="https://falah-dev.vercel.app/" name="Falah" sub="Prayer times" />
+          <L to="https://islamic-prophets-stories.vercel.app/" name="Stories of the Prophets" sub="The 25 prophets, with sources" />
           <L to="https://hadith-explorer-bay.vercel.app/" name="Hadith Explorer" sub="Read and search hadith" />
           <L to="https://awqat-dev.vercel.app/" name="Awqat" sub="Prayer timetables" />
         </div>
