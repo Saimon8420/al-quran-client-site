@@ -104,3 +104,18 @@
 .cd.dunes{background:linear-gradient(180deg,#2b1f4a 0%,#7a3f5e 40%,#e07a4f 70%,#f2a65e 100%);color:#fff}
 .cd.dunes .pn{inset:18% 12% 38%}.cd.dunes.r-st .pn{inset:12% 12% 42%}.cd.dunes.r-wide .pn{inset:8% 18% 46%}
 .cd.dunes .r{color:#ffe0b3}.cd.dunes .t,.cd.dunes .te{color:#fff1e6}
+
+/* frames: star corners, borders and arches, drawn in frames.js */
+.cd.fr .pn{gap:.5em}
+.cd.fr .r{font:800 .62em Manrope;letter-spacing:0;text-transform:none;display:flex;align-items:center;gap:.7em}
+.cd.fr .r::before,.cd.fr .r::after{content:'';width:1.7em;height:.09em;background:currentColor;opacity:.55}
+.cd.leafstar{background:#fdf9f0 var(--grain)}.cd.leafstar .a{color:#1d1a16}.cd.leafstar .t,.cd.leafstar .te{color:#4e4639}.cd.leafstar .r{color:#0f5c6e}
+.cd.nightstar{background:radial-gradient(75% 70% at 50% 45%,#17455e,#0c2333 75%)}.cd.nightstar .a{color:#fff6e0}.cd.nightstar .t,.cd.nightstar .te{color:#dfe3dc}.cd.nightstar .r{color:#e8c777}
+.cd.sarlawh{background:#fdf9f0 var(--grain)}.cd.sarlawh .a{color:#1d1a16}.cd.sarlawh .t,.cd.sarlawh .te{color:#4e4639}.cd.sarlawh .r{color:#b3261e}
+.cd .cart{position:absolute;left:0;right:0;z-index:3;text-align:center;font-family:Amiri,serif;font-weight:700;color:#b3261e;direction:rtl;transform:translateY(-50%);line-height:1}
+.cd.girih{background:#fbf7ee}.cd.girih .a{color:#10293a}.cd.girih .t,.cd.girih .te{color:#3f4a4f}.cd.girih .r{color:#1b6f76}
+.cd.lapis{background:#fbf5e6 var(--grain)}.cd.lapis .a{color:#14204a}.cd.lapis .t,.cd.lapis .te{color:#40405a}.cd.lapis .r{color:#8a651c}
+.cd.margin{background:#faf3e2 var(--grain)}.cd.margin .a{color:#1d1a16}.cd.margin .t,.cd.margin .te{color:#4e4639}.cd.margin .r{color:#1f3a8a}
+.cd.kiswah{background:#100f0e}.cd.kiswah .a{color:#f0d391}.cd.kiswah .t,.cd.kiswah .te{color:#e6dfd0}.cd.kiswah .r{color:#d9ae55}
+.cd.mihrab{background:#1e5a4a}.cd.mihrab .a{color:#14302a}.cd.mihrab .t,.cd.mihrab .te{color:#3d4b43}.cd.mihrab .r{color:#1e5a4a}
+.cd.fr .t,.cd.fr .te{text-wrap:balance}

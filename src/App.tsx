@@ -6,7 +6,8 @@ import { MushafPage } from '@/pages/Mushaf'
 import { Cards } from '@/pages/Cards'
 import { Downloads } from '@/pages/Downloads'
 import { AboutPage } from '@/pages/About'
-import { SearchPage, MyQuran, NotFound } from '@/pages/Other'
+import { SearchPage, NotFound } from '@/pages/Other'
+import { MyQuran } from '@/pages/My'
 
 export default function App() {
   return (

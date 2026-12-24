@@ -39,7 +39,7 @@ export function Cards() {
   const to = Math.min(SURAHS[s - 1].ayahs, Math.max(a, +(sp.get('to') ?? a) || a))
   const [ayahs, setAyahs] = useState<Ayah[] | null>(null)
   const [err, setErr] = useState('')
-  const [tpl, setTpl] = useState<string>('kantha')
+  const [tpl, setTpl] = useState<string>(() => (TEMPLATES as Tpl[]).find((t) => t.id === sp.get('d'))?.id ?? 'kantha')
   const [tr, setTr] = useState('bn')
   // any translation can go on a card: Bangla ones in the first place, everything else in the second
   const mine = useStore((s) => s.settings.translations)
@@ -203,7 +203,7 @@ export function Cards() {
       <h2 className="h2" style={{ margin: '28px 0 6px' }}>Designs</h2>
       {families.map((f) => (
         <div key={f} style={{ marginBottom: 14 }}>
-          <div className="lbl" style={{ margin: '10px 0 8px' }}>{f === 'Craft' ? 'Bangladeshi & Islamic crafts' : f === 'Floral' ? 'Floral' : 'Seasons & places'}</div>
+          <div className="lbl" style={{ margin: '10px 0 8px' }}>{f === 'Craft' ? 'Bangladeshi & Islamic crafts' : f === 'Frames' || f === 'Floral' ? f : 'Seasons & places'}</div>
           <div className="tgrid">
             {(TEMPLATES as Tpl[]).filter((t) => t.family === f).map((t) => (
               <Thumb key={t.id} t={t} on={tpl === t.id} card={card} onPick={() => setTpl(t.id)} />

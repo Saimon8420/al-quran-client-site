@@ -22,6 +22,7 @@ export type State = {
   bookmarks: { s: number; a: number; note?: string; at: number }[]
   pagesRead: number[] // mushaf pages seen in this khatam
   days: Record<string, number> // yyyy-mm-dd -> ayahs read that day
+  goal: { months: number; end: string } | null // finish this khatam by that day
 }
 
 const KEY = 'alquran:v2'
@@ -31,6 +32,7 @@ const DEFAULT: State = {
   bookmarks: [],
   pagesRead: [],
   days: {},
+  goal: null,
 }
 
 const isPlace = (s: unknown, a: unknown) => Number.isInteger(s) && Number.isInteger(a) && SURAHS[(s as number) - 1]?.ayahs >= (a as number) && (a as number) > 0
@@ -62,6 +64,7 @@ function clean(v: unknown): State {
     bookmarks: (Array.isArray(o.bookmarks) ? o.bookmarks : []).filter((b) => b && isPlace(b.s, b.a)).map((b) => ({ s: b.s, a: b.a, at: Number(b.at) || 0 })),
     pagesRead: [...new Set((Array.isArray(o.pagesRead) ? o.pagesRead : []).filter((p) => Number.isInteger(p) && p >= 1 && p <= 604))],
     days: Object.fromEntries(Object.entries(o.days ?? {}).filter(([k, n]) => /^\d{4}-\d\d-\d\d$/.test(k) && Number(n) > 0)),
+    goal: o.goal && [1, 2, 3].includes(o.goal.months) && /^\d{4}-\d\d-\d\d$/.test(o.goal.end) ? { months: o.goal.months, end: o.goal.end } : null,
   }
 }
 
@@ -95,6 +98,7 @@ export function restore(text: string) {
       bookmarks: [...now.bookmarks, ...b.bookmarks.filter((x) => !now.bookmarks.some((y) => y.s === x.s && y.a === x.a))].sort((x, y) => y.at - x.at),
       pagesRead: [...new Set([...now.pagesRead, ...b.pagesRead])],
       days,
+      goal: b.goal ?? now.goal,
     }
   })
   return { bookmarks: b.bookmarks.length, pages: b.pagesRead.length }
@@ -118,7 +122,9 @@ export const useStore = <T,>(pick: (s: State) => T) =>
     () => pick(DEFAULT),
   )
 
-export const today = () => new Date().toISOString().slice(0, 10)
+/** The date where the reader is, so reading after Fajr counts for the new day. */
+export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const today = () => dayKey(new Date())
 
 /** Called when an ayah has been on screen long enough to count as read. */
 export function markRead(s: number, a: number, page: number) {
@@ -146,7 +152,7 @@ export function streak(days: Record<string, number>) {
   const d = new Date()
   if (!days[today()]) d.setDate(d.getDate() - 1) // today not read yet: count up to yesterday
   for (;;) {
-    const k = d.toISOString().slice(0, 10)
+    const k = dayKey(d)
     if (!days[k]) return n
     n++
     d.setDate(d.getDate() - 1)

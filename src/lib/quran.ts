@@ -249,3 +249,7 @@ export function parseQuery(q: string): { s: number; a?: number } | null {
   const hit = SURAHS.find((s) => norm(s.en) === k) ?? SURAHS.find((s) => norm(s.en).startsWith(k)) ?? SURAHS.find((s) => s.meaning.toLowerCase().includes(q.toLowerCase().trim()))
   return hit ? { s: hit.n } : null
 }
+/** "Al-Baqara 2:255" */
+export const place = ([s, a]: readonly [number, number, ...unknown[]]) => `${SURAHS[s - 1].en} ${s}:${a}`
+/** First and last mushaf page of a juz. A page shared by two juz belongs to the later one. */
+export const juzPages = (j: number): [number, number] => [j === 1 ? 1 : pageOf(...JUZ_START[j - 1]), j === 30 ? 604 : pageOf(...JUZ_START[j]) - 1]

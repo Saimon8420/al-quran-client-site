@@ -265,11 +265,6 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 .hero { padding: 6px 0 4px }
 .resume { padding: 18px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap }
 .resume .q { font-size: 22px; line-height: 2.1; flex: 1 0 auto; text-align: right }
-.juzmap { display: grid; grid-template-columns: repeat(15, 1fr); gap: 5px; margin-top: 12px }
-@media (max-width: 860px) { .juzmap { grid-template-columns: repeat(10, 1fr) } }
-.juzmap a { height: 36px; border-radius: 6px; background: var(--paper2); display: grid; place-items: center; font-size: 11px; font-weight: 800; color: var(--ink3) }
-.juzmap a.d { background: var(--indigo); color: #fff }
-.juzmap a.p { background: linear-gradient(90deg, var(--indigo) var(--pc), var(--paper2) var(--pc)); color: var(--ink2) }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
 /* loader: open Quran in a turning star */
 .starbox { display: inline-flex }
@@ -351,16 +346,11 @@ button.rs-r:hover { background: var(--paper2) }
 .v .ww.kids { font-size: calc(var(--ar-size) * 1.3) }
 
 /* downloads and about */
-.dn, .ab { max-width: 1080px }
-.dn section, .ab section { padding: 22px 0; border-top: 1px solid var(--rule) }
-.dn > .sub + section, .ab-2 > section { border-top: 0 }
 .h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800 }
-.dn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 }
 .dn-bar { display: flex; height: 14px; margin: 12px 0 8px; border-radius: 7px; overflow: hidden; background: var(--paper2) }
 .dn-bar i { min-width: 5px }
 .dn-key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; font-weight: 700 }
 .dn-key i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px }
-.dn-keep { display: flex; align-items: center; gap: 14px; margin-top: 18px }
 .dn-ok { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--teal); color: var(--card) }
 .dn-job { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; padding: 12px 0 }
 .dn-job > div { min-width: 0 }
@@ -381,12 +371,10 @@ button.rs-r:hover { background: var(--paper2) }
 .love h2 { margin: 0 0 8px; font-size: 25px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3 }
 .love p { margin: 0; max-width: 62ch; font-size: 16px; line-height: 1.7 }
 .love .star { flex: none; width: 156px; height: 156px; margin: -14px 26px -14px 0 }
-.ab-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px }
 .ab-l { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 8px 0; border-bottom: 1px solid var(--rule) }
 .ab-l:hover b { color: var(--red) }
 .ab-l > svg { width: 16px; color: var(--ink3) }
 @media (max-width: 760px) {
-  .ab-2 { grid-template-columns: minmax(0, 1fr) }
   .love { padding: 20px }
   .love .starbox { display: none }
   .love h2 { font-size: 21px }
@@ -431,11 +419,6 @@ button.rs-r:hover { background: var(--paper2) }
 .findbox { position: relative; flex: 1; min-width: 0 }
 .findbox > span { position: absolute; left: 16px; top: 16px; color: var(--ink3) }
 .homecol { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 14px }
-.nums { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 6px }
-.nums a { display: grid; place-items: center; height: 44px; border-radius: 9px; background: var(--paper2); font-size: 13px; font-weight: 700 }
-.nums a:hover { background: var(--teal); color: var(--paper) }
-.rk { display: flex; align-items: center; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--rule); content-visibility: auto; contain-intrinsic-size: auto 62px }
-.rk > a { flex: none; width: 170px; font-size: 14px; font-weight: 800 }
 .hq { display: flex; gap: 6px; margin-top: 8px }
 .hq a { display: grid; place-items: center; min-width: 40px; min-height: 40px; padding: 0 9px; border-radius: 9px; background: var(--paper2); font-size: 13px; font-weight: 700 }
 .hq a:hover { background: var(--teal); color: var(--paper) }
@@ -443,8 +426,6 @@ button.rs-r:hover { background: var(--paper2) }
   .findrow { flex-wrap: wrap }
   .findbox { flex-basis: 100% }
   .findrow > button[role=combobox] { flex: 1; min-width: 0 }
-  .rk { display: block }
-  .rk > a { display: block; padding-bottom: 6px }
 }
 .pseek { display: flex; align-items: center; gap: 12px; padding: 8px 6px 2px; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums }
 
@@ -512,4 +493,117 @@ a.srow:hover { background: color-mix(in srgb, var(--card) 75%, transparent) }
   .leaf .ay .q { font-size: 26px }
   .stats > div { padding: 0 14px }
   .srow { min-height: 74px }
+}
+
+/* two columns that fill the page: My Quran, Downloads, About */
+.two { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 22px; align-items: start }
+.side2 { display: grid; gap: 16px; min-width: 0 }
+.h2x { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.015em }
+.sec { margin-top: 30px }
+.sec > .hd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 14px }
+.lk { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; font-weight: 700; color: var(--red) }
+.r2 { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px }
+.nil, .style p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--ink3) }
+.key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; font-size: 13.5px; font-weight: 600; color: var(--ink3) }
+.key svg, .key .rib { display: inline-block; width: 20px; height: 20px; margin-right: 6px; vertical-align: -5px }
+.key .rib { width: 30px; height: 18px; border-radius: 9px; background: color-mix(in srgb, var(--teal) 25%, transparent) }
+.key .here { fill: var(--red) }
+
+/* my quran */
+.kh { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 24px }
+.kh h2 { margin: 0; font-size: 38px; font-weight: 800; letter-spacing: -.035em; line-height: 1.05 }
+.kh p { margin: 4px 0 0; font-size: 15px; color: var(--ink2) }
+.bed { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 10px 6px; margin: 18px 0 12px }
+.bed a { border-radius: 50%; transition: transform .15s }
+.bed a:hover { transform: scale(1.07) }
+.bed svg { display: block; width: 100%; overflow: visible }
+.bed text { font: 800 17px Manrope; text-anchor: middle; fill: var(--ink2) }
+.bed .full text { fill: var(--leaf) }
+.bed .un { fill: none; stroke: color-mix(in srgb, var(--ink3) 48%, transparent) }
+.bed circle { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray: 4 4; stroke-linecap: round }
+.goal [role=group], .goal [role=radiogroup] { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 12px 0; padding: 4px; border-radius: 13px; background: var(--paper2) }
+.goal [role=radio] { min-width: 0; height: 40px; padding: 0 2px; border: 0; border-radius: 10px; background: none; box-shadow: none; font-size: 13.5px; font-weight: 700; color: var(--ink2) }
+.goal [role=radio][data-state=on] { background: var(--card); color: var(--red); box-shadow: 0 1px 3px #0002 }
+.goal > b { font-size: 24px; font-weight: 800; letter-spacing: -.03em }
+.goal > p { margin: 2px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--ink2) }
+.dys { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: center; margin-top: 10px }
+.cal { display: grid; grid-template-columns: repeat(7, 30px); gap: 3px 4px; justify-items: center; font-size: 12px; font-weight: 700; color: var(--ink3) }
+.cal svg { display: block; width: 28px; height: 28px }
+.cal path { fill: none; stroke: color-mix(in srgb, var(--ink3) 40%, transparent); stroke-width: 1.1 }
+.cal .l1 path { fill: color-mix(in srgb, var(--teal) 32%, var(--card)); stroke: var(--teal) }
+.cal .l2 path { fill: var(--teal); stroke: var(--teal) }
+.cal .td path { stroke: var(--red); stroke-width: 2.2 }
+.cal .no path { stroke: none }
+.dys dl { display: grid; gap: 10px; margin: 0 }
+.dys dl > div { display: flex; flex-direction: column }
+.dys dt { font-size: 13.5px; font-weight: 600; color: var(--ink3) }
+.dys dd { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15 }
+.bk { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); column-gap: 44px }
+.bk article { display: flex; flex-direction: column; min-width: 0; padding: 14px 4px 8px; border-bottom: 1px solid var(--rule) }
+.bk .tx { flex: 1; min-height: 92px }
+.bk .gh { padding: 14px 0; border: 0 }
+.bk .q, .bk p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+.bk .q { font-size: 25px; line-height: 2; text-align: right }
+.bk p { margin: 4px 0 6px; font-size: 15px; line-height: 1.65; color: var(--ink2) }
+.bk .ft { display: flex; align-items: center }
+.bk .ft > :first-child { flex: 1; font-size: 14.5px; font-weight: 800; color: var(--teal) }
+
+/* pages and rukus */
+.goto { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 4px 0 8px }
+.goto form { display: flex; gap: 8px }
+.pgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); column-gap: 46px }
+.rks { columns: 430px; column-gap: 46px }
+.pj { padding: 18px 6px 16px; border-bottom: 1px solid var(--rule); break-inside: avoid }
+.pj .srow { min-height: 0; padding: 0; border: 0; background: none }
+.pj .srow:hover b { color: var(--red) }
+.pn10 { display: grid; grid-template-columns: repeat(10, 1fr); row-gap: 3px; margin-top: 9px }
+.pn10 a { position: relative; display: grid; place-items: center; height: 36px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink2) }
+.pn10 a:hover { border-radius: 9px; background: var(--hl); color: var(--red) }
+.pn10 i { position: relative; font-style: normal }
+.pn10 a.rd { background: color-mix(in srgb, var(--teal) 15%, transparent); color: var(--teal); font-weight: 800 }
+.pn10 a.rd.s { border-radius: 18px 0 0 18px }
+.pn10 a.rd.e { border-radius: 0 18px 18px 0 }
+.pn10 a.rd.s.e { border-radius: 18px }
+.pn10 a.nw { z-index: 1; color: var(--card); font-weight: 800 }
+.pn10 a.nw svg { position: absolute; width: 42px; height: 42px; fill: var(--red) }
+
+/* downloads */
+.dl { padding: 22px 24px; border-radius: 20px; background: var(--card) }
+.opt { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--rule) }
+.opt .rs-t { flex: 1; min-width: 0 }
+.opt b { font-size: 15.5px }
+.opt small { margin-top: 2px; font-size: 14px; line-height: 1.55 }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding-top: 18px; font-size: 14px; color: var(--ink3) }
+.svd { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); column-gap: 44px }
+.mb { margin-top: 8px; font-size: 34px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1 }
+.dn-keep { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--rule) }
+
+/* about */
+.abt { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 22px 46px; align-items: start }
+.abt .love { height: 100%; margin: 0 }
+.abt .love p { font-size: 17px }
+.three, .lnk { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); column-gap: 46px }
+.thx { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 18px 46px; margin-top: 34px; padding-top: 28px; border-top: 1px solid var(--rule) }
+.thx p { max-width: 52ch; margin: 8px 0 0; font-size: 15.5px; line-height: 1.7; color: var(--ink2) }
+
+@media (max-width: 1000px) {
+  .two, .abt, .thx { grid-template-columns: minmax(0, 1fr) }
+  /* one column: where you stopped comes first, bookmarks after your progress */
+  .myq { gap: 16px }
+  .myq .colx, .myq .side2 { display: contents }
+  .myq .leaf { order: 1 }
+  .myq section { order: 2 }
+  .myq .sec { order: 3; margin-top: 12px }
+  .myq .style { order: 4 }
+}
+@media (max-width: 860px) {
+  .bed { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 8px }
+  .kh h2 { font-size: 31px }
+  .pn10 a { height: 42px; font-size: 13.5px }
+  .dl { padding: 18px 16px }
+  .opt { flex-wrap: wrap; gap: 10px 16px }
+  .opt .rs-t { min-width: 60% }
+  .dys { gap: 16px }
+  .cal { grid-template-columns: repeat(7, 26px) }
+  .cal svg { width: 25px; height: 25px }
 }

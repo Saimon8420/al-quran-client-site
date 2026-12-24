@@ -18,3 +18,6 @@ export function ListRow({ n, to, name, sub, ar, now }: { n: number; to: string; 
     </Link>
   )
 }
+
+/** Stars on the four corners of a framed leaf. */
+export const Corners = () => ['tl', 'tr', 'bl', 'br'].map((c) => <Star key={c} className={`star8 ${c}`}><circle cx="12" cy="12" r="2.6" /></Star>)

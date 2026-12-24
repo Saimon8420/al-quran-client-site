@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { Icon } from '@/components/Icon'
 import { SmallLoader } from '@/components/Loader'
-import { Toggle } from '@/components/ui/toggle'
+import { Switch } from '@/components/ui/switch'
+import { SettingsSheet, type SettingsTab } from '@/components/ReadingSettings'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -22,6 +23,7 @@ export function Downloads() {
   const [text, setText] = useState(true)
   const [audio, setAudio] = useState(false)
   const [ask, setAsk] = useState<{ plan: Plan; label: string; bytes: number | null } | null>(null)
+  const [sheet, setSheet] = useState<SettingsTab>()
   const [measuring, setMeasuring] = useState(false)
   const [gone, setGone] = useState<{ name: string; bytes: number; run: () => Promise<void> } | null>(null)
   const refresh = () => readSaved().then(setSaved).catch(() => setSaved({ text: [], audio: [], pages: { count: 0, bytes: 0 }, quran: 0, total: 0 }))
@@ -48,73 +50,87 @@ export function Downloads() {
   const other = saved ? Math.max(0, saved.total - saved.quran) : 0
 
   return (
-    <div className="dn">
+    <>
       <h1 className="h1">Downloads and backup</h1>
-      <p className="sub">Everything here stays in this browser, on this device.</p>
-
-      <section>
-        {!saved ? <SmallLoader text="Checking this device" /> : (
-          <>
-            <h2 className="h3">{size(saved.total)} used on this device</h2>
-            <div className="dn-bar"><i style={{ flex: other || 1, background: 'var(--indigo)' }} />{saved.quran > 0 && <i style={{ flex: saved.quran, background: 'var(--teal)' }} />}</div>
-            <div className="dn-key"><span><i style={{ background: 'var(--indigo)' }} />The app, {size(other)}</span><span><i style={{ background: 'var(--teal)' }} />Saved Quran, {size(saved.quran)}</span></div>
-          </>
-        )}
-        <Keep />
-      </section>
-
-      <section>
-        <h2 className="h3">Download for offline</h2>
-        <div className="dn-row">
-          <Select value={what} onValueChange={setWhat}>
-            <SelectTrigger className="h-11! w-[220px] rounded-xl bg-card font-semibold" aria-label="What to download"><SelectValue /></SelectTrigger>
-            <SelectContent className="max-h-[420px]"><SelectItem value="all">Whole Quran</SelectItem>{SURAHS.map((s) => <SelectItem key={s.n} value={String(s.n)}>{s.n}. {s.en}</SelectItem>)}</SelectContent>
-          </Select>
-          <Toggle pressed={text} onPressedChange={setText}>Text</Toggle>
-          <Toggle pressed={audio && recitable} onPressedChange={setAudio} disabled={!recitable}>Recitation</Toggle>
-          <button className="btn" disabled={(!text && !(audio && recitable)) || measuring || state === 'run'} onClick={prepare}><Icon name="dl" size={18} /> {measuring ? 'Checking size…' : 'Download'}</button>
+      <p className="sub" style={{ marginBottom: 18 }}>Everything here stays in this browser, on this device.</p>
+      <div className="two">
+        <div>
+          <section className="dl">
+            <h2 className="h2x">Download for offline</h2>
+            <div className="opt">
+              <div className="rs-t"><b>How much</b><small>The whole Quran, or just one surah</small></div>
+              <Select value={what} onValueChange={setWhat}>
+                <SelectTrigger className="h-11! w-[230px] rounded-xl bg-card font-semibold" aria-label="How much to download"><SelectValue /></SelectTrigger>
+                <SelectContent className="max-h-[420px]"><SelectItem value="all">Whole Quran</SelectItem>{SURAHS.map((s) => <SelectItem key={s.n} value={String(s.n)}>{s.n}. {s.en}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="opt">
+              <div className="rs-t"><b>Text</b><small>{eds.map((e) => (edition(e)?.type === 'quran' ? `${scriptName(e)} Arabic` : editionName(edition(e)!))).join(', ')}</small></div>
+              <button className="lk" onClick={() => setSheet('translations')} aria-label="Change the texts">Change</button>
+              <Switch checked={text} onCheckedChange={setText} aria-label="Download the text" />
+            </div>
+            <div className="opt">
+              <div className="rs-t"><b>Recitation</b><small>{recitable ? `${reciterName(st.reciter)}, ayah by ayah` : `${reciterName(st.reciter)} can only be played online. Pick a reciter without “online only”.`}</small></div>
+              <button className="lk" onClick={() => setSheet('reciter')} aria-label="Change the reciter">Change</button>
+              <Switch checked={audio && recitable} onCheckedChange={setAudio} disabled={!recitable} aria-label="Download the recitation" />
+            </div>
+            <div className="go">
+              <button className="btn" disabled={(!text && !(audio && recitable)) || measuring || state === 'run'} onClick={prepare}><Icon name="dl" size={18} /> {measuring ? 'Checking size…' : 'Download'}</button>
+              <small>You will see the size before anything starts.</small>
+            </div>
+            {job && (
+              <div className="dn-job" role="status">
+                <div><b>{job.label}</b><small>{job.state === 'run' ? `${Math.floor((job.done / job.total) * 100)}%, you can keep reading meanwhile` : job.state === 'done' ? 'Saved. It works offline now.' : job.state === 'stopped' ? 'Stopped. Download it again to carry on from here.' : `Couldn’t finish: ${job.msg} Download it again to carry on from here.`}</small></div>
+                <progress max={job.total} value={job.done} aria-label="Download progress" />
+                {job.state === 'run' ? <Button variant="outline" className="h-10 rounded-xl" onClick={stopJob}>Stop</Button> : (
+                  <>
+                    {job.state !== 'done' && <Button variant="outline" className="h-10 rounded-xl" onClick={() => removeLeftovers().then(() => (clearJob(), refresh()))}>Delete the unfinished part</Button>}
+                    <Button variant="ghost" className="h-10 rounded-xl" onClick={clearJob}>OK</Button>
+                  </>
+                )}
+              </div>
+            )}
+          </section>
+          <section className="sec">
+            <h2 className="h2x">Saved on this device</h2>
+            {saved && !saved.quran && <p className="nil">Nothing saved yet. Any surah you open is also saved here, so it works offline next time.</p>}
+            <div className="svd">
+              {saved?.audio.map((a) => (
+                <Item key={a.id} name={`${reciterName(a.id)}, recitation`} bytes={a.bytes} sub={a.surahs.length === 114 ? 'Whole Quran' : a.surahs.length > 6 ? `${a.surahs.length} surahs` : a.surahs.map((s) => SURAHS[s - 1].en).join(', ')} onDelete={() => setGone({ name: `${reciterName(a.id)}’s recitation`, bytes: a.bytes, run: () => removeAudio(a.id, a.surahs) })}>
+                  {a.surahs.length > 1 && (
+                    <details>
+                      <summary>Delete one surah</summary>
+                      <div className="dn-chips">{a.surahs.map((s) => <button key={s} onClick={() => removeAudio(a.id, [s]).then(refresh)} aria-label={`Delete ${SURAHS[s - 1].en}`}>{SURAHS[s - 1].en} <Icon name="x" /></button>)}</div>
+                    </details>
+                  )}
+                </Item>
+              ))}
+              {saved?.text.map((t) => {
+                const e = edition(t.id)
+                if (!e) return null
+                const name = e.type === 'quran' ? `${scriptName(e.id)} Arabic text` : editionName(e)
+                return <Item key={t.id} name={name} sub={`${e.type === 'quran' ? '' : `${langName(e.lang)} ${e.type}, `}${t.surahs === 114 ? 'whole Quran' : `${t.surahs} ${t.surahs === 1 ? 'surah' : 'surahs'}`}`} bytes={t.bytes} onDelete={() => setGone({ name, bytes: t.bytes, run: () => removeText(t.id) })} />
+              })}
+              {!!saved?.pages.bytes && <Item name="Pages you opened" sub={`${saved.pages.count} of 604 mushaf pages, with Bangla and English`} bytes={saved.pages.bytes} onDelete={() => setGone({ name: 'the pages you opened', bytes: saved.pages.bytes, run: removePages })} />}
+            </div>
+          </section>
         </div>
-        <p className="rs-hint">
-          Text: {eds.map((e) => (edition(e)?.type === 'quran' ? `${scriptName(e)} Arabic` : editionName(edition(e)!))).join(', ')}.{' '}
-          {recitable ? `Recitation: ${reciterName(st.reciter)}, ayah by ayah.` : `${reciterName(st.reciter)} can only be played online. Pick a reciter without “online only” in Reading settings to download.`} To change these, use Reading settings.
-        </p>
-        {job && (
-          <div className="dn-job" role="status">
-            <div><b>{job.label}</b><small>{job.state === 'run' ? `${Math.floor((job.done / job.total) * 100)}%, you can keep reading meanwhile` : job.state === 'done' ? 'Saved. It works offline now.' : job.state === 'stopped' ? 'Stopped. Download it again to carry on from here.' : `Couldn’t finish: ${job.msg} Download it again to carry on from here.`}</small></div>
-            <progress max={job.total} value={job.done} aria-label="Download progress" />
-            {job.state === 'run' ? <Button variant="outline" className="h-10 rounded-xl" onClick={stopJob}>Stop</Button> : (
+        <div className="side2">
+          <section className="dl">
+            <h2 className="h2x">Space used</h2>
+            {!saved ? <SmallLoader text="Checking this device" /> : (
               <>
-                {job.state !== 'done' && <Button variant="outline" className="h-10 rounded-xl" onClick={() => removeLeftovers().then(() => (clearJob(), refresh()))}>Delete the unfinished part</Button>}
-                <Button variant="ghost" className="h-10 rounded-xl" onClick={clearJob}>OK</Button>
+                <div className="mb">{size(saved.total)}</div>
+                <div className="dn-bar"><i style={{ flex: other || 1, background: 'var(--indigo)' }} />{saved.quran > 0 && <i style={{ flex: saved.quran, background: 'var(--teal)' }} />}</div>
+                <div className="dn-key"><span><i style={{ background: 'var(--indigo)' }} />The app, {size(other)}</span><span><i style={{ background: 'var(--teal)' }} />Saved Quran, {size(saved.quran)}</span></div>
               </>
             )}
-          </div>
-        )}
-      </section>
-
-      <section>
-        <h2 className="h3">Saved on this device</h2>
-        {saved && !saved.quran && <p className="rs-hint">Nothing saved yet. Any surah you open is saved here too.</p>}
-        {saved?.audio.map((a) => (
-          <Item key={a.id} name={`${reciterName(a.id)}, recitation`} bytes={a.bytes} sub={a.surahs.length === 114 ? 'Whole Quran' : a.surahs.length > 6 ? `${a.surahs.length} surahs` : a.surahs.map((s) => SURAHS[s - 1].en).join(', ')} onDelete={() => setGone({ name: `${reciterName(a.id)}’s recitation`, bytes: a.bytes, run: () => removeAudio(a.id, a.surahs) })}>
-            {a.surahs.length > 1 && (
-              <details>
-                <summary>Delete one surah</summary>
-                <div className="dn-chips">{a.surahs.map((s) => <button key={s} onClick={() => removeAudio(a.id, [s]).then(refresh)} aria-label={`Delete ${SURAHS[s - 1].en}`}>{SURAHS[s - 1].en} <Icon name="x" /></button>)}</div>
-              </details>
-            )}
-          </Item>
-        ))}
-        {saved?.text.map((t) => {
-          const e = edition(t.id)
-          if (!e) return null
-          const name = e.type === 'quran' ? `${scriptName(e.id)} Arabic text` : editionName(e)
-          return <Item key={t.id} name={name} sub={`${e.type === 'quran' ? '' : `${langName(e.lang)} ${e.type}, `}${t.surahs === 114 ? 'whole Quran' : `${t.surahs} ${t.surahs === 1 ? 'surah' : 'surahs'}`}`} bytes={t.bytes} onDelete={() => setGone({ name, bytes: t.bytes, run: () => removeText(t.id) })} />
-        })}
-        {!!saved?.pages.bytes && <Item name="Pages you opened" sub={`${saved.pages.count} of 604 mushaf pages, with Bangla and English`} bytes={saved.pages.bytes} onDelete={() => setGone({ name: 'the pages you opened', bytes: saved.pages.bytes, run: removePages })} />}
-      </section>
-
-      <Backup />
+            <Keep />
+          </section>
+          <Backup />
+        </div>
+      </div>
+      <SettingsSheet key={sheet} open={!!sheet} onClose={() => setSheet(undefined)} start={sheet} />
 
       <Dialog open={!!ask} onOpenChange={(o) => !o && setAsk(null)}>
         <DialogContent>
@@ -137,7 +153,7 @@ export function Downloads() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   )
 }
 
@@ -192,10 +208,10 @@ function Backup() {
     if (file.current) file.current.value = ''
   }
   return (
-    <section id="backup">
-      <h2 className="h3">Backup</h2>
-      <p className="rs-hint">A small file with your bookmarks, progress and settings. Use it to move to another phone or browser. Restoring adds to what is already here.</p>
-      <div className="dn-row">
+    <section id="backup" className="dl">
+      <h2 className="h2x">Backup</h2>
+      <p className="nil">A small file with your bookmarks, progress and settings, to move to another phone or browser. Restoring adds to what is already here.</p>
+      <div className="r2">
         <Button variant="outline" className="h-11 rounded-xl bg-card font-bold" onClick={save}><Icon name="dl" size={16} /> Save backup file</Button>
         <Button variant="outline" className="h-11 rounded-xl bg-card font-bold" onClick={() => file.current?.click()}>Restore from file</Button>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => open(e.target.files?.[0])} aria-label="Backup file" />

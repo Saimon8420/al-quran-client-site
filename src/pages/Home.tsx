@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Icon } from '@/components/Icon'
-import { ListRow, Star, StarNo } from '@/components/ListRow'
-import { Stitch } from '@/components/Stitch'
+import { Corners, ListRow, StarNo } from '@/components/ListRow'
+import { PageList, RukuList } from '@/components/PageList'
+import { Resume } from '@/components/Resume'
 import { Input } from '@/components/ui/input'
 import { SmallLoader } from '@/components/Loader'
 import { SearchIn } from '@/components/SearchIn'
-import { SURAHS, surahAr, JUZ_START, HIZB_START, MANZIL_START, PAGE_START, RUKU_START, SAJDAS, loadRange, parseQuery, pageOf } from '@/lib/quran'
+import { SURAHS, surahAr, JUZ_START, HIZB_START, MANZIL_START, SAJDAS, loadRange, parseQuery, place } from '@/lib/quran'
 import { edition, editionForWord } from '@/lib/editions'
 import { DAILY, HADITHS, LINKS } from '@/data/daily'
 import { useStore, streak, today } from '@/lib/store'
@@ -14,8 +15,6 @@ import { useSeo } from '@/lib/seo'
 
 type Tab = 'surah' | 'juz' | 'page' | 'hizb' | 'manzil' | 'ruku' | 'sajda'
 const TABS: [Tab, string, number][] = [['surah', 'Surah', 114], ['juz', 'Juz', 30], ['page', 'Pages', 604], ['hizb', 'Hizb', 60], ['manzil', 'Manzil', 7], ['ruku', 'Ruku', 556], ['sajda', 'Sajda', 15]]
-const place = ([s, a]: readonly [number, number, ...unknown[]]) => `${SURAHS[s - 1].en} ${s}:${a}`
-const CORNERS = ['tl', 'tr', 'bl', 'br']
 const dayNo = () => Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 864e5)
 
 export function Home() {
@@ -51,7 +50,6 @@ export function Home() {
     else if (q.trim()) nav(`/search?q=${encodeURIComponent(q.trim())}${picked ? `&in=${picked}` : ''}`)
   }
   const pct = Math.round((pages.length / 604) * 100)
-  const lastSurah = last ? SURAHS[last.s - 1] : null
 
   return (
     <>
@@ -70,18 +68,7 @@ export function Home() {
 
       <div className="homerow">
       <div className="homecol">
-      <Stitch className="panel resume">
-        <div style={{ minWidth: 150 }}>
-          <span className="lbl">{lastSurah ? 'Continue reading' : 'Start reading'}</span>
-          <div style={{ fontSize: 17, fontWeight: 800, marginTop: 2 }}>{lastSurah ? `${lastSurah.en} · ayah ${last!.a}` : 'Al-Fatiha'}</div>
-          <div className="sub" style={{ marginTop: 0 }}>{lastSurah ? `Page ${pageOf(last!.s, last!.a)}` : 'The Opening · 7 ayahs'}</div>
-          <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-            <Link className="btn red" to={last ? `/surah/${last.s}#${last.a}` : '/surah/1'}>Continue</Link>
-            <Link className="btn ghost" to={last ? `/page/${pageOf(last.s, last.a)}` : '/page/1'} aria-label="Open in mushaf"><Icon name="book" /></Link>
-          </div>
-        </div>
-        <span className="q" style={{ fontSize: 44, color: 'var(--red)', lineHeight: 2, marginLeft: 'auto' }}>{lastSurah ? surahAr(lastSurah.n) : 'الفاتحة'}</span>
-      </Stitch>
+      <Resume />
       <div className="stats">
         <div><b>{streak(days)}</b><small>{streak(days) === 1 ? 'day' : 'days'} in a row</small></div>
         <div><b>{pct}%</b><small>of this khatam</small></div>
@@ -94,7 +81,7 @@ export function Home() {
       </div>
 
       <div className="leaf">
-        {CORNERS.map((c) => <Star key={c} className={`star8 ${c}`}><circle cx="12" cy="12" r="2.6" /></Star>)}
+        <Corners />
         <div className="leafh">
           <h2>Ayah of the day</h2>
           <button className="lk" onClick={() => setTurn(turn + 1)}>Another ayah</button>
@@ -107,7 +94,7 @@ export function Home() {
             </div>
             <div className="leafh">
               <Link className="lk" to={`/surah/${daily.s}#${daily.a}`}>{SURAHS[daily.s - 1].en} {daily.s}:{daily.a}</Link>
-              <Link className="lk" to={`/cards?s=${daily.s}&a=${daily.a}`}><Icon name="card" size={17} /> Share as card</Link>
+              <Link className="lk" to={`/cards?s=${daily.s}&a=${daily.a}&d=leafstar`}><Icon name="card" size={17} /> Share as card</Link>
             </div>
           </>
         )}
@@ -131,7 +118,7 @@ export function Home() {
       ) : tab === 'juz' ? (
         <div className="slist">{JUZ_START.map((p, i) => <ListRow key={i} n={i + 1} to={`/juz/${i + 1}`} name={`Juz ${i + 1}`} sub={`from ${place(p)}`} />)}</div>
       ) : tab === 'page' ? (
-        <div className="nums">{PAGE_START.map((p, i) => <Link key={i} to={`/page/${i + 1}`} title={place(p)}>{i + 1}</Link>)}</div>
+        <PageList />
       ) : tab === 'hizb' ? (
         <div className="slist">
           {Array.from({ length: 60 }, (_, h) => (
@@ -147,14 +134,7 @@ export function Home() {
       ) : tab === 'manzil' ? (
         <div className="slist">{MANZIL_START.map((p, i) => <ListRow key={i} n={i + 1} to={`/manzil/${i + 1}`} name={`Manzil ${i + 1}`} sub={`from ${place(p)}`} />)}</div>
       ) : tab === 'ruku' ? (
-        <div>
-          {SURAHS.map((s) => (
-            <div key={s.n} className="rk">
-              <Link to={`/surah/${s.n}`}>{s.n}. {s.en}</Link>
-              <div className="nums">{RUKU_START.map((p, i) => [p, i + 1] as const).filter(([p]) => p[0] === s.n).map(([p, no], k) => <Link key={no} to={`/ruku/${no}`} title={`from ayah ${p[1]}`} aria-label={`${s.en}, ruku ${k + 1}`}>{k + 1}</Link>)}</div>
-            </div>
-          ))}
-        </div>
+        <RukuList />
       ) : (
         <div className="slist">{SAJDAS.map((p, i) => <ListRow key={i} n={i + 1} to={`/surah/${p[0]}#${p[1]}`} name={place(p)} sub={p[2] ? 'Obligatory' : 'Recommended'} />)}</div>
       )}
