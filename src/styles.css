@@ -251,7 +251,50 @@ html, body { margin: 0; background: var(--paper) var(--cotton); color: var(--ink
 /* card maker */
 .maker { display: grid; grid-template-columns: 1fr 380px; gap: 22px; align-items: start }
 @media (max-width: 980px) { .maker { grid-template-columns: minmax(0, 1fr) } }
-.stage { background: var(--paper2); border-radius: 20px; padding: 22px; display: grid; place-items: center; min-height: 420px }
+.maker-l { align-self: stretch; display: flex; flex-direction: column }
+.stage { position: relative; flex: 1; overflow: hidden; background: var(--paper2); border-radius: 20px; padding: 22px; display: grid; place-items: center; align-content: center; min-height: 420px }
+.stage-c { width: 100%; display: grid; place-items: center }
+/* card sizes */
+.sz-h { display: flex; justify-content: space-between; align-items: baseline }
+.sz-px { font-size: 12.5px; font-weight: 700; color: var(--ink3); font-variant-numeric: tabular-nums }
+.sz-tabs { display: flex; gap: 18px; margin: 2px 0 10px; border-bottom: 1px solid var(--rule) }
+.sz-tabs button { position: relative; min-height: 38px; padding: 0; margin-bottom: -1px; font-size: 13.5px; font-weight: 800; color: var(--ink3); border-bottom: 2.5px solid transparent }
+.sz-tabs button:hover { color: var(--ink) }
+.sz-tabs button.on { color: var(--red); border-color: var(--red) }
+.sz-tabs i { position: absolute; top: 9px; right: -8px; width: 5px; height: 5px; border-radius: 50%; background: var(--red) }
+.sz-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px }
+.sz { height: auto; padding: 9px 2px 7px; flex-direction: column; gap: 1px; line-height: 1.25 }
+.sz-s { height: 26px; margin-bottom: 4px; display: grid; place-items: center }
+.sz-s i { border: 1.6px solid currentColor; border-radius: 2px }
+.sz b { font-size: 12.5px; font-weight: 800 }
+.sz small { font-size: 12px; font-weight: 600; color: var(--ink3) }
+.sz[data-state=on] small { color: inherit }
+@media (max-width: 359px) { .sz-g { gap: 4px } .sz b { font-size: 11.5px } }
+/* making a picture: only whole layers move, so it stays smooth while the browser is drawing */
+.mk-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px }
+.mk-btns .btn.sm:only-of-type, .mk-btns .btn.sm:last-child:nth-child(3) { grid-column: 1 / -1 }
+.mk-btns .btn:disabled { cursor: default }
+.mk-cover { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 20px; text-align: center; font-size: 19px; letter-spacing: -.01em; background: color-mix(in srgb, var(--paper2) 94%, transparent); backdrop-filter: blur(6px); animation: mk-in .18s ease-out }
+.mk-star { position: relative; width: 148px; height: 148px; display: grid; place-items: center; color: var(--teal) }
+.mk-star > i { position: absolute; inset: 16%; border: 3px solid var(--red); border-radius: 5px; will-change: transform; animation: turn 2.4s linear infinite }
+.mk-star > i + i { border-color: var(--teal); animation-name: turn2 }
+.mk-star .star { width: 148px; height: 148px }
+.mk-star .star rect { display: none }
+.mk-star.still > i { animation: none }
+.mk-star.still > i + i { transform: rotate(45deg) }
+.mk-star.still .i { width: 46px; height: 46px; stroke-width: 2.6; animation: mk-pop .25s ease-out }
+.mk-x { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--red); color: #fff }
+.mk-cover b { max-width: 100%; text-wrap: balance }
+.mk-n { display: flex; gap: 6px }
+.mk-n i { width: 26px; height: 5px; border-radius: 3px; background: var(--rule) }
+.mk-n i.on { background: var(--red) }
+.spin { position: relative; width: 20px; height: 20px; flex: none }
+.spin i { position: absolute; inset: 3px; border: 2px solid currentColor; border-radius: 2px; will-change: transform; animation: turn 1.6s linear infinite }
+.spin i + i { animation-name: turn2 }
+.mk-bar { position: fixed; z-index: 45; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 28px); padding: 14px 20px; border-radius: 16px; background: #1d1a16; color: #f3ecdf; font-size: 15px; font-weight: 800; box-shadow: 0 18px 40px -18px #000a; transform: translateX(-50%) }
+@media (max-width: 860px) { .shell:has(.player) .mk-bar { bottom: calc(170px + env(safe-area-inset-bottom)) } }
+@keyframes mk-in { from { opacity: 0 } }
+@keyframes mk-pop { from { transform: scale(.4); opacity: 0 } }
 .stage .cd { box-shadow: 0 24px 40px -24px #2a1f1088 }
 .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px }
 .tthumb { border-radius: 12px; overflow: hidden; position: relative; box-shadow: 0 0 0 1px var(--rule); aspect-ratio: 1 }
@@ -409,7 +452,6 @@ button.rs-r:hover { background: var(--paper2) }
 @media (max-width: 860px) { .phone-only { display: block } }
 
 
-.shape { border: 1.6px solid currentColor; border-radius: 2px; display: inline-block }
 /* dark surface: the same shared controls, with the player's own colours */
 .player { --card: #2a261f; --rule: #ffffff2e; --ink: #f3ecdf; --ink2: #e2d8c4; --ink3: #b5aa95; --red: #e0675c }
 .player .pp { background: #b3261e }

@@ -12,7 +12,7 @@
 - **Arabic your way:** 8 text styles, 14 fonts chosen for clear vowel marks, a bold switch, adjustable size, tajweed colours, and word by word with meaning, pronunciation or grammar
 - **Mushaf pages:** the 604 pages of the Madani mushaf with the meaning beside each page; swipe, arrow keys or a slider to turn, listen to a page, save an ayah or make a card from it
 - **Recitation:** 37 ayah-by-ayah recordings with the ayah being recited highlighted, and 148 full-surah recordings. Practice options: loop the surah, repeat each ayah, change the speed, or pause after each ayah to say it back
-- **Ayah cards:** turn any ayah into an image in 27 designs (illuminated frames, Nakshi Kantha, Jamdani, Zellige, florals and more) and five sizes, up to 4K. Text fits itself, and long passages split between ayahs, never inside one
+- **Ayah cards:** turn any ayah into an image in 27 designs (illuminated frames, Nakshi Kantha, Jamdani, Zellige, florals and more) and 16 sizes for sharing, wallpapers and print. Text fits itself, and long passages split between ayahs, never inside one
 - **Search:** a word in any translation or in Arabic, a surah name, or a reference like `2:255`
 - **My Quran:** the khatam as 30 flowers with a petal for each page, a finish-by goal, the days you read and your bookmarks with their text, saved only in the browser
 - **Offline:** installs as an app. Text you open is saved, and the Downloads page saves a surah or the whole Quran, text and recitation, and shows and deletes what is stored

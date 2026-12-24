@@ -22,15 +22,16 @@ export function bakeTextures(){const R=document.documentElement.style;
 const arnum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 export {arnum};
 let _u=0;
-const ROS=(p)=>`<svg style="position:absolute;${p};width:20%;height:20%" viewBox="0 0 60 60">${document.getElementById('lotus')?.innerHTML??''}</svg>`;
+const ROS=(p,q)=>`<svg style="position:absolute;${p};width:${q};height:${q}" viewBox="0 0 60 60">${document.getElementById('lotus')?.innerHTML??''}</svg>`;
 function star(cx,cy,r){let d='';for(let i=0;i<16;i++){const a=i*Math.PI/8,rr=i%2?r*.45:r;d+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(2)+' '+(cy+rr*Math.sin(a)).toFixed(2)}return d+'Z'}
 function skyline(base,col,seed){let s='';const dome=(cx,r,h)=>`<path d="M${cx-r} ${base} V${base-h} A${r} ${r*1.15} 0 0 1 ${cx+r} ${base-h} V${base}Z" fill="${col}"/><rect x="${cx-.35}" y="${base-h-r*1.15-3}" width=".7" height="3.4" fill="${col}"/><circle cx="${cx}" cy="${base-h-r*1.15-3.6}" r=".9" fill="${col}"/>`;
  const min=(x,h,w=2.6)=>`<rect x="${x-w/2}" y="${base-h}" width="${w}" height="${h}" fill="${col}"/><rect x="${x-w/2-.9}" y="${base-h*.72}" width="${w+1.8}" height="1.2" fill="${col}"/><path d="M${x-w/2} ${base-h} L${x} ${base-h-6} L${x+w/2} ${base-h}Z" fill="${col}"/>`;
  s+=seed?`${min(14,34)}${dome(40,13,8)}${dome(62,8,4)}${min(86,46)}${dome(100,20,10)}${min(114,46)}${dome(138,8,4)}${dome(160,13,8)}${min(186,34)}`:`${dome(25,9,5)}${min(52,28,2)}${dome(75,7,3)}${dome(125,7,3)}${min(148,28,2)}${dome(175,9,5)}`;
  return s+`<rect x="0" y="${base}" width="200" height="40" fill="${col}"/>`}
-function deco(t){
+function deco(t,H=100){
  switch(t){
- case 'kantha':return `<svg class="lay" viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"><rect x="5" y="5" width="90" height="90" rx="3" stroke="#b3261e" stroke-width=".8" stroke-dasharray="2 2.2"/><rect x="8" y="8" width="84" height="84" rx="2.5" stroke="#1f3a8a" stroke-width=".7" stroke-dasharray="1.4 1.8"/><rect x="10.5" y="10.5" width="79" height="79" rx="2" stroke="#b3261e" stroke-width=".5" stroke-dasharray=".1 1.6"/></g></svg>`+['top:1.5%;left:1.5%','top:1.5%;right:1.5%','bottom:1.5%;left:1.5%','bottom:1.5%;right:1.5%'].map(ROS).join('');
+ case 'kantha':{const q=Math.min(20,H*.26),b=(i,c,w,d,rx)=>`<rect x="${i}" y="${i}" width="${100-2*i}" height="${H-2*i}" rx="${rx}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${d}"/>`;
+  return `<svg class="lay" viewBox="0 0 100 ${H}"><g fill="none" stroke-linecap="round">${b(5,'#b3261e',.8,'2 2.2',3)}${b(8,'#1f3a8a',.7,'1.4 1.8',2.5)}${b(10.5,'#b3261e',.5,'.1 1.6',2)}</g></svg>`+['top;left','top;right','bottom;left','bottom;right'].map(p=>ROS(p.split(';').map(e=>`${e}:calc(var(--w)*.015)`).join(';'),`calc(var(--w)*${q/100})`)).join('')}
  case 'zel':case 'terra':return '<div class="win"></div>';
  case 'ink':return '<div class="brush"></div><span class="seal s">ق</span>';
  case 'loom':return `<svg class="lay" viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none" stroke-linecap="round" stroke-width=".9"><path d="M6 6h88M6 94h88" stroke="#b3261e" stroke-dasharray="3 2"/><path d="M6 9h88M6 91h88" stroke="#1f3a8a" stroke-dasharray="1.5 2"/></g></svg>`;
@@ -83,21 +84,23 @@ function deco(t){
  case 'dunes':return `<svg class="lay" viewBox="0 0 200 200" preserveAspectRatio="xMidYMax slice"><g transform="translate(26 -27)"><path d="M150 40a10 10 0 1 0 7.5 16.5 8 8 0 1 1-7.5-16.5z" fill="#ffe0b3"/></g><path d="${star(28,14,2.4)}" fill="#ffe0b3"/><path d="M0 140 C40 118 80 122 120 136 S180 150 200 132 V200 H0Z" fill="#c9683f"/><path d="M0 160 C50 146 90 150 130 164 S180 172 200 158 V200 H0Z" fill="#a24c2e"/><path d="M0 180 C40 170 110 170 200 182 V200 H0Z" fill="#7a3220"/></svg>`;
  }return ''}
 
-export const RATIO={'r-sq':1,'r-45':1.25,'r-st':1.7778,'r-wide':.5625,'r-a4':1.4142};
+export const RATIO={'r-sq':1,'r-45':1.25,'r-34':4/3,'r-st':1.7778,'r-23':1.5,'r-wide':.5625,'r-link':.525,'r-fb':18/41,'r-phone':13/6,'r-tab':2732/2048,'r-lap':.625,'r-desk':.5625,'r-a4':1.4142,'r-a4l':.7071,'r-57':1.4,'r-46':1.5};
+/* sizes close in shape share one text layout; `r-…` classes in cards.css are written for these five */
+const LAYOUT={'r-34':'r-45','r-tab':'r-45','r-23':'r-a4','r-57':'r-a4','r-46':'r-a4','r-phone':'r-st','r-link':'r-wide','r-fb':'r-wide','r-lap':'r-wide','r-desk':'r-wide','r-a4l':'r-wide'};
 /* ayah = {ars:[arabic per ayah incl. ﴿n﴾], bns:[], ens:[], ref, refar} */
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-export function cd(t,w,o){o={tr:'bn',r:'r-sq',ref:'en',ded:'',...o};const A=o.ayah;const d=document.createElement('div');const F=FRAMES[t];d.className=`cd ${t} ${o.r}${F?' fr':''}`;d.style.setProperty('--w',w+'px');d.style.setProperty('--r',RATIO[o.r]);
+export function cd(t,w,o){o={tr:'bn',r:'r-sq',ref:'en',ded:'',...o};const A=o.ayah;const d=document.createElement('div');const F=FRAMES[t];const L=LAYOUT[o.r]??o.r;d.className=`cd ${t} ${L}${L===o.r?'':' '+o.r}${F?' fr':''}`;d.style.setProperty('--w',w+'px');d.style.setProperty('--r',RATIO[o.r]);
  const ar=A.ars.join(' ').replace(/ ([\u06D6-\u06DC\u06E9]+)(?=\s|$)/g,'\u00a0$1')/* a stop sign stays with its word */.replace(/(\S+) ﴿([^﴾]+)﴾/g,'<span class="e" style="font-size:1em">$1 <span class="e">﴿$2﴾</span></span>');
  const tb=(o.tr==='bn'||o.tr==='both')?`<div class="t" dir="auto">${esc(A.bns.join(' '))}</div>`:'';const te=(o.tr==='en'||o.tr==='both')?`<div class="te" dir="auto">${esc(A.ens.join(' '))}</div>`:'';
  const ref=o.ref==='off'||(o.ref==='ar'&&t==='sarlawh')?'':`<div class="r">${o.ref==='ar'?`<span style="font-family:Amiri;letter-spacing:0;text-transform:none;font-size:1.6em">${A.refar}</span>`:A.ref}</div>`;
- d.innerHTML=`${F?F(100*RATIO[o.r])+heading(t,o.r,o.ref!=='off'&&A.refar):deco(t)}<div class="pn"${F?` style="inset:${inset(t,o.r)}"`:''}><div class="a">${ar}</div>${tb}${te}${ref}${o.ded?`<div class="ded">${esc(o.ded)}</div>`:''}</div>`;return d}
+ d.innerHTML=`${F?F(100*RATIO[o.r])+heading(t,o.r==='r-fb'?o.r:L,o.ref!=='off'&&A.refar):deco(t,100*RATIO[o.r])}<div class="pn"${F?` style="inset:${inset(t,o.r==='r-fb'?o.r:L)}"`:''}><div class="a">${ar}</div>${tb}${te}${ref}${o.ded?`<div class="ded">${esc(o.ded)}</div>`:''}</div>`;return d}
 export function fit(c){const p=c.querySelector('.pn'),a=p.querySelector('.a');const over=()=>{if(p.scrollHeight>p.clientHeight+1||p.scrollWidth>p.clientWidth+1)return true;const pr=p.getBoundingClientRect();return [...p.querySelectorAll('*')].some(e=>{const b=e.getBoundingClientRect();return b.width&&(b.top<pr.top-1||b.bottom>pr.bottom+1||b.left<pr.left-1||b.right>pr.right+1)})};
  let s=parseFloat(getComputedStyle(a).fontSize)/parseFloat(getComputedStyle(c).fontSize),t=.85;
  const set=()=>{a.style.fontSize=s+'em';p.querySelectorAll('.t,.te').forEach(x=>x.style.fontSize=t+'em')};set();
  let g=120;while(over()&&g--){if(s>1.1)s*=.95;if(t>.55)t*=.96;if(s<=1.1&&t<=.55)break;set()}
  if(over()&&p.querySelector('.t')&&p.querySelector('.te')){p.querySelector('.te').remove();c.dataset.dropped='en'}
  g=200;let k=1;while(over()&&g--){if(s>1){s*=.95;t=Math.max(.45,t*.96);set()}else{k*=.95;p.style.fontSize=k+'em'}}
- c.dataset.tiny=s<1.15?'1':'';return c}
+ c.dataset.tiny=s<(c.matches('.r-fb,.r-link')?.9:1.15)?'1':'';return c}
 
 function groups(n,k){const g=[];const per=Math.ceil(n/k);for(let i=0;i<n;i+=per)g.push([i,Math.min(n,i+per)]);return g}
 /* returns {el, parts:[ayah slices]} — el is card 1; the rest render the same way */

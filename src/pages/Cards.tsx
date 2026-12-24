@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { toPng } from 'html-to-image'
+import { toBlob } from 'html-to-image'
 import { Icon } from '@/components/Icon'
 import { SurahPicker } from '@/components/SurahPicker'
 import { Input } from '@/components/ui/input'
@@ -13,16 +13,12 @@ import { edition, langName } from '@/lib/editions'
 import { useStore } from '@/lib/store'
 import { useSeo } from '@/lib/seo'
 // @ts-expect-error plain JS module
-import { cd, fit, fitOrSplit, TEMPLATES, texturesReady } from '@/cards/engine.js'
+import { cd, fit, fitOrSplit, RATIO, TEMPLATES, texturesReady } from '@/cards/engine.js'
+import { SIZES, bigPx } from '@/cards/sizes'
+import { SizePicker } from '@/components/SizePicker'
+import { MakingBar, MakingCover, Spin, type Job } from '@/components/Making'
 
 type Tpl = { id: string; name: string; about: string; family: string }
-const SIZES = [
-  { id: 'r-sq', label: 'Post 1:1', short: '1:1', shape: [11, 11], px: [2160, 2160] },
-  { id: 'r-45', label: 'Post 4:5', short: '4:5', shape: [10, 12], px: [2160, 2700] },
-  { id: 'r-st', label: 'Story', short: 'Story', shape: [8, 14], px: [2160, 3840] },
-  { id: 'r-wide', label: 'Cover', short: 'Cover', shape: [14, 8], px: [2560, 1440] },
-  { id: 'r-a4', label: 'Print A4', short: 'A4', shape: [10, 13], px: [2480, 3508] },
-]
 const toCard = (a: Ayah[], one: string, two: string) => ({
   ars: a.map((x) => `${x.ar} ﴿${arNum(x.n)}﴾`),
   bns: a.map((x) => x.tr[one] ?? ''),
@@ -49,7 +45,8 @@ export function Cards() {
   const [ref, setRef] = useState('en')
   const [ded, setDed] = useState('')
   const [part, setPart] = useState(0)
-  const [busy, setBusy] = useState('')
+  const [job, setJob] = useState<Job | null>(null)
+  const [away, setAway] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
   const [parts, setParts] = useState<unknown[]>([])
   const [long, setLong] = useState(false)
@@ -72,7 +69,7 @@ export function Cards() {
     const host = stage.current
     if (!host || !card) return
     host.innerHTML = ''
-    const w = Math.min(host.clientWidth - 44, size === 'r-wide' ? 620 : size === 'r-st' ? 300 : 460)
+    const w = Math.min(host.clientWidth, 680, 560 / RATIO[size])
     document.fonts.ready.then(() => {
       host.innerHTML = ''
       const res = fitOrSplit(tpl, w, { ...opts, ayah: card }, host)
@@ -89,59 +86,81 @@ export function Cards() {
   }, [card, tpl, tr, size, ref, ded, part])
   useEffect(() => setPart(0), [card, tpl, size, tr])
 
-  async function exportPng(scaleTo: number, which = part) {
-    if (!card) return
-    setBusy('Making your image…')
+  // the finished or failed note goes away by itself
+  useEffect(() => {
+    if (!job || job.step === 'making') return
+    const t = setTimeout(() => setJob(null), job.step === 'done' ? 1800 : 4000)
+    return () => clearTimeout(t)
+  }, [job])
+
+  const sz = SIZES.find((x) => x.id === size)!
+  const big = bigPx(sz.px)
+
+  async function draw([w, h]: [number, number], which: number) {
+    const box = document.createElement('div')
+    box.style.cssText = 'position:fixed;left:-99999px;top:0'
+    document.body.appendChild(box)
     try {
-      const sz = SIZES.find((x) => x.id === size)!
-      const w = Math.round(scaleTo)
-      const box = document.createElement('div')
-      box.style.cssText = 'position:fixed;left:-99999px;top:0'
-      document.body.appendChild(box)
       const c = cd(tpl, 1080, { ...opts, ayah: parts[which] ?? card })
       box.appendChild(c)
       await Promise.all([document.fonts.ready, texturesReady.p])
       fit(c)
-      const url = await toPng(c, { pixelRatio: w / 1080, backgroundColor: getComputedStyle(c).backgroundColor })
+      const blob = await toBlob(c, { pixelRatio: 1, canvasWidth: w, canvasHeight: h, backgroundColor: getComputedStyle(c).backgroundColor })
+      if (!blob) throw new Error('empty picture')
+      return blob
+    } finally {
       box.remove()
-      const name = `${card.ref.replace(/[^\w:–-]+/g, '-').replace(/:/g, '_')}${parts.length > 1 ? `-${which + 1}` : ''}-${tpl}-${sz.label.replace(/\W+/g, '')}.png`
-      const link = document.createElement('a')
-      link.href = url
-      link.download = name
-      link.click()
-      setBusy('')
-    } catch {
-      setBusy('Could not make the image. Try again.')
-      setTimeout(() => setBusy(''), 2500)
     }
   }
-  async function shareImg() {
-    if (!card) return
-    setBusy('Preparing…')
-    const box = document.createElement('div')
-    box.style.cssText = 'position:fixed;left:-99999px;top:0'
-    document.body.appendChild(box)
-    const c = cd(tpl, 1080, { ...opts, ayah: parts[part] ?? card })
-    box.appendChild(c)
-    await Promise.all([document.fonts.ready, texturesReady.p])
-    fit(c)
+  function save(blob: Blob, which: number) {
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `${card!.ref.replace(/[^\w:–-]+/g, '-').replace(/:/g, '_')}${parts.length > 1 ? `-${which + 1}` : ''}-${tpl}-${sz.name.replace(/\W+/g, '')}.png`
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  }
+  const pause = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+  async function run(by: Job['by']) {
+    if (!card || job?.step === 'making') return
+    const list = by === 'all' ? parts.map((_, i) => i) : [part]
+    const at = stage.current!.getBoundingClientRect()
+    setAway((at.top + at.bottom) / 2 < 60 || (at.top + at.bottom) / 2 > innerHeight - 60)
+    const px = by === 'big' ? big : sz.px
     try {
-      const url = await toPng(c, { pixelRatio: 2, backgroundColor: getComputedStyle(c).backgroundColor })
-      const blob = await (await fetch(url)).blob()
-      const file = new File([blob], 'ayah.png', { type: 'image/png' })
-      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: card.ref })
-      else {
-        const l = document.createElement('a')
-        l.href = url
-        l.download = 'ayah.png'
-        l.click()
+      for (const [i, which] of list.entries()) {
+        setJob({ by, step: 'making', text: list.length > 1 ? `Making card ${i + 1} of ${list.length}` : 'Making your image', n: i, of: list.length })
+        // let the star start turning before the heavy drawing, and stay long enough to be seen
+        const shown = pause(list.length > 1 ? 400 : 900)
+        await pause(120)
+        const blob = await draw(px, which)
+        await shown
+        if (by !== 'share') {
+          save(blob, which)
+          continue
+        }
+        const file = new File([blob], 'ayah.png', { type: 'image/png' })
+        if (!navigator.canShare?.({ files: [file] })) save(blob, which)
+        else {
+          try {
+            await navigator.share({ files: [file], title: card.ref })
+            return setJob(null)
+          } catch (e) {
+            if ((e as Error).name === 'AbortError') return setJob(null)
+            save(blob, which)
+          }
+        }
       }
+      setJob({ by, step: 'done', text: list.length > 1 ? `Saved ${list.length} cards` : 'Saved to your downloads', n: list.length, of: list.length })
     } catch {
-      /* cancelled */
+      setJob({ by, step: 'failed', text: 'Could not make the image. Try again.' })
     }
-    box.remove()
-    setBusy('')
   }
+  /** What a button shows: its own label, or how its picture is getting on. */
+  const face = (by: Job['by'], idle: React.ReactNode) =>
+    job?.by !== by || job.step === 'failed' ? idle : job.step === 'making' ? <><Spin /> Making…</> : <><Icon name="ok" size={18} /> Saved</>
+  const wait = !card || job?.step === 'making'
 
   const families = [...new Set((TEMPLATES as Tpl[]).map((t) => t.family))]
   const maxA = SURAHS[s - 1].ayahs
@@ -150,15 +169,19 @@ export function Cards() {
       <h1 className="h1">Ayah card</h1>
       <p className="sub" style={{ marginBottom: 16 }}>Pick an ayah and a design. The Quran text comes from the source and can’t be edited.</p>
       <div className="maker">
-        <div>
-          <div className="stage" ref={stage} aria-live="polite">{err ? <p>{err}</p> : !card && <Loader text="Opening the ayah" />}</div>
+        <div className="maker-l">
+          <div className="stage">
+            <div ref={stage} className="stage-c" />
+            {err ? <p>{err}</p> : !card && <Loader text="Opening the ayah" />}
+            <MakingCover job={job} />
+          </div>
           {parts.length > 1 && (
             <div style={{ display: 'flex', gap: 6, justifyContent: 'center', marginTop: 10, flexWrap: 'wrap' }}>
               <span className="muted" style={{ fontSize: 13, alignSelf: 'center' }}>Split between ayahs into {parts.length} cards:</span>
               <Choice label="Card in carousel" value={String(part)} onChange={(v) => setPart(+v)} options={parts.map((_, i) => [String(i), `${i + 1}`] as [string, string])} />
             </div>
           )}
-          {long && <p className="note" style={{ textAlign: 'center' }}>This ayah is long for this size — Post 4:5 or Story reads best.</p>}
+          {long && <p className="note" style={{ textAlign: 'center' }}>This ayah is long for this size — Portrait or Story reads best.</p>}
         </div>
         <div>
           <div className="panel">
@@ -176,8 +199,7 @@ export function Cards() {
               {tr !== 'none' && <SearchIn value={tr === 'bn' ? one : two} onChange={(v) => (edition(v)?.lang === 'bn' ? (setOne(v), setTr(tr === 'both' ? 'both' : 'bn')) : (setTwo(v), setTr(tr === 'both' ? 'both' : 'en')))} className="mt-2 h-10! w-full rounded-xl bg-card font-semibold" />}
             </div>
             <div className="field">
-              <span className="lbl">Size</span>
-              <Choice label="Size" value={size} onChange={setSize} options={SIZES.map((z) => [z.id, <><i className="shape" style={{ width: z.shape[0], height: z.shape[1] }} />{z.short}</>] as [string, React.ReactNode])} />
+              <SizePicker value={size} onChange={setSize} />
             </div>
             <div className="field">
               <span className="lbl">Reference</span>
@@ -188,15 +210,13 @@ export function Cards() {
               <Input className="h-10 rounded-xl bg-card" maxLength={60} value={ded} onChange={(e) => setDed(e.target.value)} placeholder="For Ammu, with duas" />
             </div>
           </div>
-          <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-            <button className="btn ghost" style={{ flex: 1 }} onClick={shareImg} disabled={!card}><Icon name="share" size={18} /> Share</button>
-            <button className="btn red" style={{ flex: 1 }} onClick={() => exportPng(SIZES.find((x) => x.id === size)!.px[0])} disabled={!card}><Icon name="dl" size={18} /> Download</button>
+          <div className="mk-btns">
+            <button className="btn ghost" onClick={() => run('share')} disabled={wait}>{face('share', <><Icon name="share" size={18} /> Share</>)}</button>
+            <button className="btn red" onClick={() => run('dl')} disabled={wait}>{face('dl', <><Icon name="dl" size={18} /> Download</>)}</button>
+            <button className="btn ghost sm" onClick={() => run('big')} disabled={wait}>{face('big', <>Extra large <span className="muted">{big[0]} × {big[1]}</span></>)}</button>
+            {parts.length > 1 && <button className="btn ghost sm" onClick={() => run('all')} disabled={wait}>{face('all', `All ${parts.length} cards`)}</button>}
           </div>
-          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-            <button className="btn ghost sm" style={{ flex: 1 }} onClick={() => exportPng(4320)} disabled={!card}>4K image</button>
-            {parts.length > 1 && <button className="btn ghost sm" style={{ flex: 1 }} onClick={async () => { for (let i = 0; i < parts.length; i++) await exportPng(2160, i) }}>All {parts.length} cards</button>}
-          </div>
-          {busy && <p className="note">{busy}</p>}
+          <MakingBar job={job} show={away} />
         </div>
       </div>
 

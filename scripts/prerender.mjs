@@ -122,7 +122,7 @@ for (let j = 1; j <= 30; j++) {
 page('/cards', {
   title: 'Ayah card maker — share any ayah as a beautiful image | Al-Quran',
   description: 'Turn any ayah of the Quran into a designed card for Facebook, WhatsApp or Instagram, or print it. Nakshi Kantha, Jamdani, Zellige, florals and more, with Bangla and English meaning.',
-  body: `${nav}<h1>Ayah card maker</h1><p>Pick any ayah, a design and a size — post, story, cover or A4 print — and download a high-quality image.</p>`,
+  body: `${nav}<h1>Ayah card maker</h1><p>Pick any ayah, a design and one of 16 sizes — posts, stories, Pinterest, Facebook covers, phone and desktop wallpapers, or print — and download a high-quality image.</p>`,
   ld: [crumbs([['Home', '/'], ['Ayah cards', '/cards']])],
 })
 routes.push(['/cards', '0.8', 'monthly'])

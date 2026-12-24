@@ -10,7 +10,7 @@
 .cd .lay{position:absolute;inset:0;width:100%;height:100%}
 .cd.r-st .pn{inset:20% 12%}.cd.r-wide .pn{inset:13% 20%}
 /* craft family */
-.cd.kantha{background:#f4efe4 var(--cotton)}.cd.kantha .a{color:#1d1a16}.cd.kantha .t{color:var(--indigo)}.cd.kantha .te{color:#3b3328}.cd.kantha .r{color:var(--red)}
+.cd.kantha{background:#f4efe4 var(--cotton)}.cd.kantha.r-wide .pn{inset:calc(var(--w)*.12) 17%}.cd.kantha .a{color:#1d1a16}.cd.kantha .t{color:var(--indigo)}.cd.kantha .te{color:#3b3328}.cd.kantha .r{color:var(--red)}
 .cd.zel{background:var(--zellige);background-size:calc(var(--w)/5.5) calc(var(--w)/5.5)}
 .cd.zel .win{position:absolute;inset:11%;background:#fbf8f1 var(--grain);border-radius:50% 50% .3em .3em/24% 24% .3em .3em;box-shadow:0 0 0 .28em var(--teal),0 0 0 .46em #fbf8f1,0 0 0 .56em var(--terra)}
 .cd.zel .pn{inset:22% 19% 15%}.cd.zel .a,.cd.zel .t,.cd.zel .te{color:#123c4a}.cd.zel .r{color:var(--terra)}
@@ -71,7 +71,7 @@
 .cd.lgold .a{color:#2a1a12}.cd.lgold .t{color:#7a1f2a}.cd.lgold .te{color:#3b2a20}.cd.lgold .r{color:#8a5a10}
 
 /* new floral + textile compositions */
-.cd.wreath{background:#f6f0e6 var(--cotton)}.cd.wreath .pn{inset:28%}.cd.wreath.r-st .pn{inset:36% 24%}.cd.wreath.r-45 .pn{inset:32% 26%}.cd.wreath.r-a4 .pn{inset:34% 25%}.cd.wreath.r-wide .pn{inset:22% 36%}
+.cd.wreath{background:#f6f0e6 var(--cotton)}.cd.wreath .pn{inset:28%}.cd.wreath.r-st .pn{inset:36% 24%}.cd.wreath.r-45 .pn{inset:32% 26%}.cd.wreath.r-a4 .pn{inset:34% 25%}.cd.wreath.r-wide .pn{inset:22% 36%}.cd.wreath.r-wide .r{font-size:.42em;letter-spacing:.05em}.cd.wreath.r-link .pn{inset:25% 38%}.cd.wreath.r-fb .pn{inset:25% 40%}
 .cd.wreath .a{color:#2b2420}.cd.wreath .t{color:#7a3e4f}.cd.wreath .te{color:#3e3530}.cd.wreath .r{color:#6f8a52}
 .cd.mughal{background:#fbf8f2}.cd.mughal .pn{inset:22% 27% 12%}.cd.mughal.r-wide .pn{inset:24% 30% 10%}
 .cd.mughal .a{color:#1f2a2a}.cd.mughal .t{color:#7a2a2a}.cd.mughal .te{color:#33302a}.cd.mughal .r{color:#a8862e}
@@ -91,18 +91,18 @@
 .cd.cordoba .pn{inset:30% 23% 17%}.cd.cordoba.r-wide .pn{inset:28% 33% 14%}.cd.cordoba.r-st .pn{inset:28% 21% 14%}
 .cd.cordoba .a,.cd.cordoba .te{color:#2a1a10}.cd.cordoba .t{color:#7a2414}.cd.cordoba .r{color:#a8321f}
 .cd.hajj{background:radial-gradient(80% 70% at 50% 30%,#fbfaf7,#ebe6dc 70%,#ddd5c6)}
-.cd.hajj .pn{inset:47% 12% 8%}.cd.hajj.r-st .pn{inset:42% 12% 10%}.cd.hajj.r-wide .pn{inset:12% 8% 12% 46%}
+.cd.hajj .pn{inset:47% 12% 8%}.cd.hajj.r-st .pn{inset:42% 12% 10%}.cd.hajj.r-wide .pn{inset:9% 5% 9% 54%}.cd.hajj.r-wide .lay{width:54%;height:calc(var(--w)*.54);top:calc(50% - var(--w)*.13)}
 .cd.hajj .a,.cd.hajj .te{color:#1b1a17}.cd.hajj .t{color:#3d3a33}.cd.hajj .r{color:#a07a2c}
 .cd.arafah{background:linear-gradient(180deg,#f9e4bd 0%,#f3c48a 45%,#e39a62 100%);color:#3a2212}
-.cd.arafah .pn{inset:6% 12% 56%}.cd.arafah.r-st .pn{inset:12% 12% 42%}.cd.arafah.r-wide .pn{inset:8% 16% 46%}
+.cd.arafah .pn{inset:6% 12% 56%}.cd.arafah.r-st .pn{inset:12% 12% 42%}.cd.arafah.r-wide .pn{inset:6% 4% 39% 58%}.cd.arafah.r-wide .lay{width:120%;height:calc(var(--w)*1.2);inset:auto auto calc(var(--w)*-.1) -20%}.cd.arafah.r-wide .pn *{color:#3a1a0c}.cd.arafah.r-fb .lay{bottom:calc(var(--w)*-.17)}
 .cd.arafah .a{color:#3a2212}.cd.arafah .t,.cd.arafah .te{color:#5a3418}.cd.arafah .r{color:#8a3d12}
 .cd.ramadan{background:radial-gradient(100% 80% at 50% 0%,#12485a,#0a2d3a 60%,#061c25);color:#fff}
-.cd.ramadan .pn{inset:40% 12% 10%}.cd.ramadan.r-st .pn{inset:36% 12% 10%}.cd.ramadan.r-wide .pn{inset:14% 10% 12% 40%}
+.cd.ramadan .pn{inset:40% 12% 10%}.cd.ramadan.r-st .pn{inset:36% 12% 10%}.cd.ramadan.r-wide .pn{inset:9% 5% 9% 55%}.cd.ramadan.r-wide .lay{width:56%;height:calc(var(--w)*.56)}
 .cd.ramadan .r{color:#f2c46b}.cd.ramadan .t,.cd.ramadan .te{color:#dcebe9}
 .cd.qadr{background:radial-gradient(60% 50% at 50% 0%,#33467e,#0d1533 60%,#050818);color:#fff}
 .cd.qadr .pn{inset:24% 12% 12%}.cd.qadr .a{text-shadow:0 0 .6em #f6dfa080}.cd.qadr .r{color:#f3d58c}.cd.qadr .t,.cd.qadr .te{color:#dfe4f5}
 .cd.dunes{background:linear-gradient(180deg,#2b1f4a 0%,#7a3f5e 40%,#e07a4f 70%,#f2a65e 100%);color:#fff}
-.cd.dunes .pn{inset:18% 12% 38%}.cd.dunes.r-st .pn{inset:12% 12% 42%}.cd.dunes.r-wide .pn{inset:8% 18% 46%}
+.cd.dunes .pn{inset:18% 12% 38%}.cd.dunes.r-st .pn{inset:12% 12% 42%}.cd.dunes.r-wide .pn{inset:7% 4% 42% 50%}.cd.dunes.r-wide .lay{height:calc(var(--w)*1);inset:auto 0 calc(var(--w)*-.14)}.cd.dunes.r-a4l .lay{bottom:calc(var(--w)*-.24)}
 .cd.dunes .r{color:#ffe0b3}.cd.dunes .t,.cd.dunes .te{color:#fff1e6}
 
 /* frames: star corners, borders and arches, drawn in frames.js */
