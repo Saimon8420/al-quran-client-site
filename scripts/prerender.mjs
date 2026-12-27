@@ -5,6 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { STAR } from '../src/components/loader-star.js'
+import { surahSeo } from '../src/lib/surah-seo.js'
 
 const SITE = 'https://al-quran-dev.vercel.app'
 const DIST = 'dist'
@@ -87,8 +88,7 @@ for (const s of META.surahs) {
     })
     .join('')
   const kind = s.type === 'Meccan' ? 'Makki' : 'Madani'
-  const title = `Surah ${s.en} (${clean(s.ar)}) — ${s.meaning} · Bangla & English | Al-Quran`
-  const description = `Read Surah ${s.en} (${s.meaning}), surah ${s.n} of the Quran: ${s.ayahs} ayahs, ${kind}, with Bangla and English translation and recitation. Free, no ads, works offline.`
+  const { title, description } = surahSeo(s)
   page(`/surah/${s.n}`, {
     title,
     description,

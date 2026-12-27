@@ -13,11 +13,13 @@ import { useWide } from '@/lib/useWide'
 import { useStore, markRead, toggleBookmark, setSettings } from '@/lib/store'
 import { player, usePlayer } from '@/lib/player'
 import { useSeo } from '@/lib/seo'
+import { surahSeo } from '@/lib/surah-seo'
 
 export function SurahPage() {
   const n = Math.min(114, Math.max(1, +(useParams().n ?? 1) || 1))
   const s = SURAHS[n - 1]
-  useSeo(`Surah ${s.en} (${s.ar}) — ${s.meaning} · Bangla & English | Al-Quran`, `Read Surah ${s.en} (${s.meaning}), ${s.ayahs} ayahs, ${s.type === 'Meccan' ? 'Makki' : 'Madani'}, with Bangla and English translation and recitation. Free, no ads, works offline.`)
+  const seo = surahSeo(s)
+  useSeo(seo.title, seo.description)
   return <Reader kind="surah" n={n} />
 }
 type Part = 'juz' | 'hizb' | 'manzil' | 'ruku'
